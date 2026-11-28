@@ -138,6 +138,16 @@ in plain language. Expand an acronym the first time you use it. Do not lean on
 background I might not have. Err toward over-explaining the unfamiliar rather
 than glossing over it.
 
+## 13. Never read secrets into your context
+
+Never read a secret's value into your context. Secrets include private keys,
+credentials, tokens, and decrypted secret files. Examples are
+`secrets/keys.txt`, `sops decrypt` output, files under `/run/secrets/`, `.env`
+files, and SSH private keys. Never read such a file, and never run a command
+whose output contains a secret's value. You may inspect metadata such as paths,
+permissions, and Git status. When a task needs a secret's value, ask me to run
+that step.
+
 # This machine is Nix-managed
 
 Nix manages this machine and my Claude Code config declaratively. Use the

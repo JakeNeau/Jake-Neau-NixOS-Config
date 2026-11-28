@@ -166,10 +166,7 @@ declaration, the rest are hand-written aspects.
 - `librewolf/` — privacy-hardened Firefox fork with separate work, strict,
   compatibility, and development profiles. See [LibreWolf](librewolf.md).
 - `logseq/`: outliner notes app. Every host receives it through
-  `globalPrograms`. Its package override keeps nixpkgs' end-of-life
-  `electron_39`, because no supported Electron compiles Logseq's native
-  SQLite module. Hydra therefore caches no build, and each nixpkgs update
-  compiles Logseq locally.
+  `globalPrograms`. The generated toggle installs nixpkgs' `logseq`.
 - `mullvad-vpn/`: Mullvad VPN on Redwood, Spruce, and Aspen. On NixOS its
   `"custom"` way installs the daemon and GUI through `linux.systemConfig`. On
   macOS it installs the cask. Each platform's `systemConfig` also sets the

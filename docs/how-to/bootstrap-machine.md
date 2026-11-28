@@ -74,18 +74,20 @@ sudo nix --extra-experimental-features 'nix-command flakes' run nixpkgs#vim -- \
   /etc/nixos/.sops.yaml
 ```
 
-Add the printed `age1...` recipient beside the existing recipient. Reference both keys in the creation rule:
+Add the printed `age1...` recipient beside the existing recipients. Name its anchor after the host. Reference every key in the creation rule:
 
 ```yaml
 keys:
-  - &primary age18euptmpz2v6rmxsr475zr3p3d4sfnkcp5ktcl2ctms7td2h7kcuqxxgzl2
-  - &new-machine <new-age1-public-recipient>
+  - &redwood age18euptmpz2v6rmxsr475zr3p3d4sfnkcp5ktcl2ctms7td2h7kcuqxxgzl2
+  - &spruce age1m9mx0ql6tyys2vxa9wtha9z0z04us5h8w3y37cunw64q3tl47yysmdpdq4
+  - &<host> <new-age1-public-recipient>
 creation_rules:
   - path_regex: secrets/secrets.yaml$
     key_groups:
       - age:
-          - *primary
-          - *new-machine
+          - *redwood
+          - *spruce
+          - *<host>
 ```
 
 Authorize and test the new key:

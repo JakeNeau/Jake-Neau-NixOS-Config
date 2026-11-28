@@ -406,8 +406,8 @@ process. Background children use a detached runner. Upstream fully validates
 standalone background execution only with official Pi 0.86.1 on Linux x64.
 This Nix package is outside that support target.
 
-Home Manager also links the `pi-subagents` and `council-mode` skills and all
-six bundled prompt templates. The templates add `/council`,
+Home Manager also links the `council-mode` skill and all six bundled prompt
+templates. The templates add `/council`,
 `/gather-context-and-clarify`, `/parallel-cleanup`, `/parallel-research`,
 `/parallel-review`, and `/review-loop`.
 
@@ -756,6 +756,19 @@ default scope is comments added, deleted, or modified in `git diff HEAD`. A
 supplied path or range replaces that default. Naming a file reviews every
 comment in it. The workflow changes comments only, works deletion-first, and
 preserves functional directives and legal or generated provenance verbatim.
+
+## Secret handling
+
+The managed `~/.pi/agent/AGENTS.md` forbids Pi to read a secret's value into
+its context. Pi never reads a private key, credential, token, or decrypted
+secret file. It never runs a command whose output contains a secret's value.
+Pi may inspect metadata such as paths, permissions, and Git status. When a task
+needs a value, Pi asks the user to run that step.
+
+The rule is an instruction,
+not enforcement. The `600` mode on `secrets/keys.txt` does not stop Pi. The
+desktop role sets `security.sudo.wheelNeedsPassword = false`, so Pi can read the
+file through `sudo`.
 
 ## Managed policy
 

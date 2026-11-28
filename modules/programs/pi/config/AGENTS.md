@@ -9,3 +9,11 @@ documentation errors in the same task.
 Before writing or revising prose, call `follow_link global:skill:writing` and
 follow it. This applies to user-facing output, documentation, comments, plans,
 reviews, and interface text.
+
+Never read a secret's value into your context. Secrets include private keys,
+credentials, tokens, and decrypted secret files. Examples are
+`secrets/keys.txt`, `sops decrypt` output, files under `/run/secrets/`, `.env`
+files, and SSH private keys. Never read such a file, and never run a command
+whose output contains a secret's value. You may inspect metadata such as paths,
+permissions, and Git status. When a task needs a secret's value, ask the user to
+run that step.

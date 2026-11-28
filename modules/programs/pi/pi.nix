@@ -723,7 +723,6 @@ let
         test -s ${subagentsRoot}/agents/scout.md
         test -s ${subagentsRoot}/agents/worker.md
         test -s ${subagentsRoot}/agents/reviewer.md
-        test -s ${subagentsRoot}/skills/pi-subagents/SKILL.md
         test -s ${subagentsRoot}/skills/council-mode/SKILL.md
         test -s ${subagentsRoot}/prompts/parallel-review.md
         test ! -e ${subagentsRoot}/node_modules/@earendil-works
@@ -967,7 +966,6 @@ in
               toolPath: "${rustToolPath pkgs}",
             });
           '';
-          ".pi/agent/skills/pi-subagents".source = "${pi-subagents-root}/skills/pi-subagents";
           ".pi/agent/skills/council-mode".source = "${pi-subagents-root}/skills/council-mode";
           ".pi/agent/link-registry.json".source = linkRegistry;
           ".pi/agent/keybindings.json".text = builtins.toJSON {
