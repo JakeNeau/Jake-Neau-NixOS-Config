@@ -99,7 +99,9 @@
         playerctl # Keyboard controls for audio players
         prismlauncher # Minecraft launcher
         loupe # Fast and lightweight image viewer
-        reaper # A configurable digital audio workstation
+        # A configurable digital audio workstation. PipeWire's libjack puts
+        # Reaper's JACK backend in the PipeWire graph for low-latency audio.
+        (reaper.override { jackLibrary = pipewire.jack; })
         signal-desktop # A private messaging service
         todoist-electron # Todo tracker app
         vesktop # Alternative to discord messaging app

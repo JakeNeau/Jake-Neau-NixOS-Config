@@ -1,5 +1,5 @@
 { inputs, ... }: {
-  # audio: the system sound stack -- pipewire (with its alsa/pulse/jack bridges)
+  # audio: the system sound stack -- pipewire (with its alsa/pulse bridges)
   # and rtkit, plus the GUI tools needed to operate it. NixOS-only for now; macOS
   # handles sound itself. Sound production/listening apps deliberately live
   # elsewhere -- this is only what's needed for system sound.
@@ -16,7 +16,6 @@
       alsa.enable = true;
       alsa.support32Bit = true;
       pulse.enable = true;
-      jack.enable = true;
     };
   };
 }

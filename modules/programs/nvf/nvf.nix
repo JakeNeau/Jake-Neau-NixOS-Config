@@ -29,7 +29,7 @@
       piAcp = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi-acp;
     in
     {
-      imports = [ inputs.nvf.homeManagerModules.default ];
+      imports = [ inputs.nvf.homeModules.default ];
 
       programs.nvf = {
         enable = true;
@@ -603,7 +603,7 @@
             dart = {
               enable = true;
               dap.enable = true;
-              flutter-tools.enable = true;
+              extensions.flutter-tools.enable = true;
             };
 
             go.enable = true;
