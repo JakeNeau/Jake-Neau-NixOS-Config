@@ -115,7 +115,8 @@ Flake-level machinery and third-party tool wiring.
 One folder per program feature; converted ones carry a `flake.programs`
 declaration, the rest are hand-written aspects.
 
-- `blender/` — 3D modeling/art, with HIP GPU rendering on AMD hosts.
+- `blender/` — 3D modeling/art, with HIP GPU rendering on AMD hosts and
+  CUDA/OptiX GPU rendering on NVIDIA hosts.
 - `candy-icons/` — gradient vector icon theme.
 - `claude-code/`: Anthropic's terminal coding assistant, declaratively
   configured as `jake.neau`'s agent. Its `config/skills/` carries every

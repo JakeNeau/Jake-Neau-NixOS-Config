@@ -74,7 +74,11 @@
         hidden-desktop-entries
       ];
 
-      home.packages = [ toggle-16-9 ];
+      home.packages = [
+        toggle-16-9
+        # config.kdl's brightness keys spawn it
+        pkgs.brightnessctl
+      ];
 
       xdg.configFile."niri/config.kdl".source = ./config.kdl;
     };

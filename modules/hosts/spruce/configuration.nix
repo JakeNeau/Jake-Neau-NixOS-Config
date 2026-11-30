@@ -47,8 +47,10 @@
       intelBusId = "PCI:0:2:0";
     };
 
+    # hibernating powers off RAM, so the LUKS keys do not survive a closed lid
+    services.logind.settings.Login.HandleLidSwitch = "hibernate";
+
     # The first system version installed.
-    # REPLACE with the NixOS release this laptop is first installed with.
-    system.stateVersion = "25.05";
+    system.stateVersion = "24.05";
   };
 }
