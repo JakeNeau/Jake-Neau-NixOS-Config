@@ -1,8 +1,11 @@
 # Bootstrap a machine
 
-Use the section for your operating system. The NixOS path starts from installation media. The macOS path starts from Setup Assistant.
+Use the section for your operating system. The NixOS path starts from
+installation media. The macOS path starts from Setup Assistant.
 
-Each section runs the critical steps first. Those steps end with a working system and an active home. The **Finish setup** steps at the end of each section only clean up repository permissions, and an agent can run them.
+Each section runs the critical steps first. Those steps end with a working
+system and an active home. The **Finish setup** steps at the end of each section
+only clean up repository permissions, and an agent can run them.
 
 Before you begin, confirm these requirements:
 
@@ -11,25 +14,35 @@ Before you begin, confirm these requirements:
 - `<host>` and `<user>` already exist in this flake.
 - On macOS, the account name matches the declared `<user>` exactly.
 - A NixOS machine can access one authorized age private key.
-- On NixOS, you know the declared password of `<user>`. It matches the password that `<user>` has on the other NixOS hosts.
+- On NixOS, you know the declared password of `<user>`. It matches the password
+  that `<user>` has on the other NixOS hosts.
 
-Follow the [new-machine walkthrough](../tutorials/new-machine-walkthrough.md) first when the host is not declared.
+Follow the [new-machine walkthrough](../tutorials/new-machine-walkthrough.md)
+first when the host is not declared.
 
-Replace every `<host>`, `<user>`, path, and email placeholder before running a command. Do not type the angle brackets.
+Replace every `<host>`, `<user>`, path, and email placeholder before running a
+command. Do not type the angle brackets.
 
-Commands before the first system activation enable `nix-command` and flakes explicitly. The activated configuration enables them permanently.
+Commands before the first system activation enable `nix-command` and flakes
+explicitly. The activated configuration enables them permanently.
 
 ## NixOS
 
-This path assumes that the installer's desktop environment differs from the declared one. You finish the setup from a text console, then load the declared desktop.
+This path assumes that the installer's desktop environment differs from the
+declared one. You finish the setup from a text console, then load the declared
+desktop.
 
 ### 1. Install NixOS
 
-On another computer, download the [NixOS graphical ISO](https://nixos.org/download/). Write it to a USB drive with an image-writing tool.
+On another computer, download the
+[NixOS graphical ISO](https://nixos.org/download/). Write it to a USB drive with
+an image-writing tool.
 
-Boot the target machine from that USB drive. Complete the graphical installer, remove the USB drive, and reboot into the installed system.
+Boot the target machine from that USB drive. Complete the graphical installer,
+remove the USB drive, and reboot into the installed system.
 
-Keep the installer-generated `/etc/nixos` directory. It contains the hardware configuration for this machine.
+Keep the installer-generated `/etc/nixos` directory. It contains the hardware
+configuration for this machine.
 
 Confirm that Nix and the network work:
 
@@ -43,7 +56,8 @@ Stop and restore network access if the third command prints nothing.
 
 ### 2. Put the repository in `/etc/nixos`
 
-Move `/etc/nixos` aside. Then use Nix-provided Git to clone the root-owned repository.
+Move `/etc/nixos` aside. Then use Nix-provided Git to clone the root-owned
+repository.
 
 ```sh
 # Preserve the installer configuration and hardware data.
@@ -55,13 +69,17 @@ sudo nix --extra-experimental-features 'nix-command flakes' run nixpkgs#git -- \
 
 Skip this step when `/etc/nixos` already contains a fresh clone.
 
-For a new host, keep `/etc/nixos-installer/hardware-configuration.nix` available while following the [new-machine walkthrough](../tutorials/new-machine-walkthrough.md).
+For a new host, keep `/etc/nixos-installer/hardware-configuration.nix` available
+while following the
+[new-machine walkthrough](../tutorials/new-machine-walkthrough.md).
 
 ### 3. Create and authorize an age key
 
-Generate a private key for this machine. Use an authorized private key from another machine or backup once to re-key the secrets.
+Generate a private key for this machine. Use an authorized private key from
+another machine or backup once to re-key the secrets.
 
-Without one authorized private key, nobody can decrypt or re-key the existing secrets.
+Without one authorized private key, nobody can decrypt or re-key the existing
+secrets.
 
 ```sh
 # Copy the old key from its mounted backup or transfer location.
@@ -79,7 +97,8 @@ sudo nix --extra-experimental-features 'nix-command flakes' run nixpkgs#vim -- \
   /etc/nixos/.sops.yaml
 ```
 
-Add the printed `age1...` recipient beside the existing recipients. Name its anchor after the host. Reference every key in the creation rule:
+Add the printed `age1...` recipient beside the existing recipients. Name its
+anchor after the host. Reference every key in the creation rule:
 
 ```yaml
 keys:
@@ -110,7 +129,8 @@ sudo env SOPS_AGE_KEY_FILE=/etc/nixos/secrets/keys.txt \
 sudo rm -f /tmp/old-age-key.txt
 ```
 
-Do not continue until the decrypt test succeeds. Activation decrypts the login password of `<user>` with this key. A failed decryption locks the account.
+Do not continue until the decrypt test succeeds. Activation decrypts the login
+password of `<user>` with this key. A failed decryption locks the account.
 
 The repository ignores `secrets/keys.txt`. Never add that private key to Git.
 
@@ -128,25 +148,28 @@ Fix every error before activation.
 
 ### 5. Activate the system at the next boot
 
-The configuration sets `users.mutableUsers = false`. Activation therefore removes every account that the flake does not declare. If the installer account has a name other than `<user>`, that account and its `sudo` access disappear after the reboot.
+The configuration sets `users.mutableUsers = false`. Activation therefore
+removes every account that the flake does not declare. If the installer account
+has a name other than `<user>`, that account and its `sudo` access disappear
+after the reboot.
 
 Make the declared system the boot default, then reboot:
 
 ```sh
 sudo env NIX_CONFIG='experimental-features = nix-command flakes' \
-  nixos-rebuild boot --flake /etc/nixos#<host>
+  nixos-rebuild switch --flake /etc/nixos#<host>
 sudo systemctl reboot
 ```
 
-`boot` leaves the running installer desktop untouched. The declared system starts only after the reboot.
-
-The machine boots into the declared desktop. On a niri host, greetd logs `<user>` in automatically. The desktop uses stock settings because the home of `<user>` is not active yet. For example, stock niri binds Super+T to Alacritty and Super+D to fuzzel. The home installs neither program, so both keys do nothing yet.
+The machine's system packages are installed, the correct desktop environment is
+opened on reboot
 
 ### 6. Log in on a text console
 
 Press Ctrl+Alt+F3. Log in as `<user>` with the declared password.
 
-If the console prints `Login incorrect`, the password hash did not decrypt. Boot the installer USB and repeat the decrypt test from step 3 on the installed disk.
+If the console prints `Login incorrect`, the password hash did not decrypt. Boot
+the installer USB and repeat the decrypt test from step 3 on the installed disk.
 
 Run every remaining step on this console.
 
@@ -181,13 +204,16 @@ If it prints `none`, `limited`, or `portal`, connect from the command line:
    nmcli --ask device wifi connect '<SSID>'
    ```
 
-5. Run `nmcli networking connectivity check` again. Continue when it prints `full`.
+5. Run `nmcli networking connectivity check` again. Continue when it prints
+   `full`.
 
-`portal` means that the network requires a sign-in page. Use another network, because a text console cannot open that page.
+`portal` means that the network requires a sign-in page. Use another network,
+because a text console cannot open that page.
 
 ### 8. Allow Nix to read the repository
 
-The checkout is root-owned. Add its path to the temporary Git safety configuration of `<user>`:
+The checkout is root-owned. Add its path to the temporary Git safety
+configuration of `<user>`:
 
 ```sh
 nix run nixpkgs#git -- config --global --add safe.directory /etc/nixos
@@ -195,14 +221,16 @@ nix run nixpkgs#git -- config --global --add safe.directory /etc/nixos
 
 ### 9. Activate the user's home
 
-Run Home Manager through Nix once. This activation installs the managed `home-manager`, `git`, `hr`, and `nr` commands.
+Run Home Manager through Nix once. This activation installs the managed
+`home-manager`, `git`, `hr`, and `nr` commands.
 
 ```sh
 nix run github:nix-community/home-manager -- switch -b backup \
   --flake '/etc/nixos#"<user>@<host>"'
 ```
 
-The `-b backup` flag moves any stock file aside, such as niri's generated `~/.config/niri/config.kdl`.
+The `-b backup` flag moves any stock file aside, such as niri's generated
+`~/.config/niri/config.kdl`.
 
 Future home rebuilds use `hr`.
 
@@ -214,11 +242,14 @@ Reboot so the desktop starts with the activated home:
 sudo systemctl reboot
 ```
 
-The desktop now uses the settings from your home. On a niri host, Super+Space opens fuzzel and Super+Q opens Ghostty.
+The desktop now uses the settings from your home. On a niri host, Super+Space
+opens fuzzel and Super+Q opens Ghostty.
 
 ### Finish setup
 
-The remaining steps only clean up repository permissions. An agent running as `<user>` can run them. Hosts with `role-desktop` let administrators use `sudo` without a password.
+The remaining steps only clean up repository permissions. An agent running as
+`<user>` can run them. Hosts with `role-desktop` let administrators use `sudo`
+without a password.
 
 ### 11. Grant repository access
 
@@ -237,7 +268,8 @@ sudo chmod 600 secrets/keys.txt
 
 ### 12. Remove the temporary Git configuration
 
-The managed Git configuration now contains the safe repository path. Remove the temporary file:
+The managed Git configuration now contains the safe repository path. Remove the
+temporary file:
 
 ```sh
 rm -f ~/.gitconfig
@@ -245,7 +277,8 @@ rm -f ~/.gitconfig
 
 ### 13. Pick up the group membership
 
-Log out and back in so the session receives `config` group membership. An agent cannot do this step for you.
+Log out and back in so the session receives `config` group membership. An agent
+cannot do this step for you.
 
 Confirm the membership:
 
@@ -253,15 +286,18 @@ Confirm the membership:
 groups | grep -w config
 ```
 
-Continue with [Configure GitHub push access](#configure-github-push-access) before running `nr`.
+Continue with [Configure GitHub push access](#configure-github-push-access)
+before running `nr`.
 
 ## macOS
 
 ### 1. Prepare macOS
 
-If the disk has no operating system, [reinstall macOS from Recovery](https://support.apple.com/guide/mac-help/reinstall-macos-mchlp1599/mac).
+If the disk has no operating system,
+[reinstall macOS from Recovery](https://support.apple.com/guide/mac-help/reinstall-macos-mchlp1599/mac).
 
-Finish Setup Assistant and create an administrator account. Its short account name must match the declared `<user>`.
+Finish Setup Assistant and create an administrator account. Its short account
+name must match the declared `<user>`.
 
 Open Terminal and confirm internet access:
 
@@ -281,7 +317,8 @@ curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | \
   sh -s -- --daemon
 ```
 
-Close Terminal after the installer completes. Open a new Terminal so its shell can find Nix.
+Close Terminal after the installer completes. Open a new Terminal so its shell
+can find Nix.
 
 Confirm the installation:
 
@@ -314,7 +351,8 @@ Fix every error before activation.
 
 ### 5. Activate the system
 
-Run nix-darwin through Nix once. This command installs `darwin-rebuild` and creates the `config` group:
+Run nix-darwin through Nix once. This command installs `darwin-rebuild` and
+creates the `config` group:
 
 ```sh
 sudo nix --extra-experimental-features 'nix-command flakes' run \
@@ -324,17 +362,20 @@ sudo nix --extra-experimental-features 'nix-command flakes' run \
 
 ### 6. Allow Nix to read the repository
 
-The checkout is root-owned. Add its real path to this user's temporary Git safety configuration:
+The checkout is root-owned. Add its real path to this user's temporary Git
+safety configuration:
 
 ```sh
 nix run nixpkgs#git -- config --global --add safe.directory /private/etc/nix-darwin
 ```
 
-libgit2 requires the `/private` spelling because it resolves the macOS path differently from Git.
+libgit2 requires the `/private` spelling because it resolves the macOS path
+differently from Git.
 
 ### 7. Activate the user's home
 
-Run Home Manager through Nix once. This activation installs the managed `home-manager`, `git`, `hr`, and `nr` commands.
+Run Home Manager through Nix once. This activation installs the managed
+`home-manager`, `git`, `hr`, and `nr` commands.
 
 ```sh
 nix run github:nix-community/home-manager -- switch -b backup \
@@ -345,13 +386,17 @@ Future home rebuilds use `hr`.
 
 ### 8. Approve Karabiner-Elements
 
-Approve Karabiner's driver and Input Monitoring access in **System Settings → Privacy & Security**.
+Approve Karabiner's driver and Input Monitoring access in **System Settings →
+Privacy & Security**.
 
-These approvals allow Karabiner-Elements to receive keys and use its virtual keyboard driver.
+These approvals allow Karabiner-Elements to receive keys and use its virtual
+keyboard driver.
 
 ### Finish setup
 
-The remaining steps only clean up repository permissions. An agent can run them. On macOS, `sudo` asks for your password, so the agent must hand each `sudo` command to you.
+The remaining steps only clean up repository permissions. An agent can run them.
+On macOS, `sudo` asks for your password, so the agent must hand each `sudo`
+command to you.
 
 ### 9. Grant repository access
 
@@ -368,7 +413,8 @@ sudo chmod -R +a \
 
 ### 10. Remove the temporary Git configuration
 
-The managed Git configuration now contains the safe repository path. Remove the temporary file:
+The managed Git configuration now contains the safe repository path. Remove the
+temporary file:
 
 ```sh
 rm -f ~/.gitconfig
@@ -384,11 +430,13 @@ Confirm the membership:
 groups | grep -w config
 ```
 
-Continue with [Configure GitHub push access](#configure-github-push-access) before running `nr`.
+Continue with [Configure GitHub push access](#configure-github-push-access)
+before running `nr`.
 
 ## Configure GitHub push access
 
-The public HTTPS clone needs no credentials. The `nr` command does need authenticated push access.
+The public HTTPS clone needs no credentials. The `nr` command does need
+authenticated push access.
 
 Reuse an existing GitHub SSH private key from a secure backup when possible:
 
@@ -411,7 +459,8 @@ nix shell nixpkgs#openssh -c ssh-keygen -t ed25519 \
 chmod 600 ~/.ssh/id_ed25519
 ```
 
-For a new key, add `~/.ssh/id_ed25519.pub` to **GitHub → Settings → SSH and GPG keys**. A restored key should already appear there.
+For a new key, add `~/.ssh/id_ed25519.pub` to **GitHub → Settings → SSH and GPG
+keys**. A restored key should already appear there.
 
 Load the key into the current session.
 
@@ -436,7 +485,8 @@ Before each `nr` run, confirm that the current agent holds the key:
 nix shell nixpkgs#openssh -c ssh-add -l
 ```
 
-Reload the key with the platform command above if this check reports no identities.
+Reload the key with the platform command above if this check reports no
+identities.
 
 Change the checkout to the SSH remote:
 
@@ -446,7 +496,8 @@ nix run nixpkgs#git -- -C /etc/nixos remote set-url origin \
   git@github.com:JakeNeau/Jake-Neau-NixOS-Config.git
 ```
 
-The `nr` command runs Git through `sudo`. Prepare root's SSH host-key file and test that exact authentication path:
+The `nr` command runs Git through `sudo`. Prepare root's SSH host-key file and
+test that exact authentication path:
 
 ```sh
 sudo -H sh -c 'mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"'
@@ -456,9 +507,12 @@ sudo -H env SSH_AUTH_SOCK="$SSH_AUTH_SOCK" \
 
 On the first connection, verify GitHub's host fingerprint before accepting it.
 
-GitHub confirms the SSH key. The command returns status 1 because GitHub provides no shell.
+GitHub confirms the SSH key. The command returns status 1 because GitHub
+provides no shell.
 
-Commit the bootstrap changes with the normal verified flow. On NixOS, the commit includes `.sops.yaml` and `secrets/secrets.yaml`. Both files contain only public or encrypted data.
+Commit the bootstrap changes with the normal verified flow. On NixOS, the commit
+includes `.sops.yaml` and `secrets/secrets.yaml`. Both files contain only public
+or encrypted data.
 
 ```sh
 nr "Bootstrap <host>"
