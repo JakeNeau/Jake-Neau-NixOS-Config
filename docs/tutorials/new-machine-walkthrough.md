@@ -140,6 +140,12 @@ Use `modules/hosts/spruce/hardware.nix` as the structural example. The result mu
 
 Copy the generated hardware values exactly. Do not reuse another host's device UUIDs.
 
+The installer can also write `boot.initrd.luks.devices` entries, such as an encrypted swap partition, to `/etc/nixos-installer/configuration.nix`. Copy each of those entries into the same module:
+
+```sh
+grep -n -A1 'luks' /etc/nixos-installer/configuration.nix
+```
+
 ## 5. Format and stage the host
 
 Format the new Nix files with the flake's formatter:
@@ -159,7 +165,7 @@ Git ignores unchanged paths. The command also stages any user or NixOS group dec
 
 ## 6. Complete platform prerequisites
 
-On NixOS, complete [Create and authorize an age key](../how-to/bootstrap-machine.md#3-create-and-authorize-an-age-key).
+On NixOS, complete [Create and authorize an age key](../how-to/bootstrap-machine.md#4-create-and-authorize-an-age-key).
 
 macOS does not consume SOPS secrets during system builds.
 

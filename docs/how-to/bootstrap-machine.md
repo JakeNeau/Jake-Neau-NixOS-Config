@@ -69,11 +69,69 @@ sudo nix --extra-experimental-features 'nix-command flakes' run nixpkgs#git -- \
 
 Skip this step when `/etc/nixos` already contains a fresh clone.
 
-For a new host, keep `/etc/nixos-installer/hardware-configuration.nix` available
-while following the
-[new-machine walkthrough](../tutorials/new-machine-walkthrough.md).
+Keep `/etc/nixos-installer`. Step 3 copies this machine's hardware values from
+it.
 
-### 3. Create and authorize an age key
+### 3. Update the hardware configuration
+
+A fresh installation creates new partitions with new UUIDs. The values in
+`modules/hosts/<host>/hardware.nix` still name the old partitions. The system
+cannot mount its disks at boot until that file names the new ones.
+
+For a new host, skip this step. The
+[new-machine walkthrough](../tutorials/new-machine-walkthrough.md#4-add-nixos-hardware-configuration)
+creates the hardware module instead.
+
+The installer wrote the new values to two files:
+
+- `hardware-configuration.nix` holds the kernel modules, file systems, swap
+  devices, platform, and root LUKS device.
+- `configuration.nix` can hold more `boot.initrd.luks.devices` entries, such as
+  an encrypted swap partition.
+
+Print the generated values:
+
+```sh
+cat /etc/nixos-installer/hardware-configuration.nix
+grep -n -A1 'luks' /etc/nixos-installer/configuration.nix
+```
+
+Open the host's hardware module with a temporary editor:
+
+```sh
+sudo nix --extra-experimental-features 'nix-command flakes' run nixpkgs#vim -- \
+  /etc/nixos/modules/hosts/<host>/hardware.nix
+```
+
+Edit the module:
+
+1. Keep the outer `flake.modules.nixos.<host>` wrapper and its argument list.
+2. Replace the wrapper's body with the body of the generated module.
+3. Add each `boot.initrd.luks.devices` entry from the installer's
+   `configuration.nix`.
+
+Other host files can also name old partitions. List every device reference in
+the host directory:
+
+```sh
+grep -rn 'luks-\|by-uuid' /etc/nixos/modules/hosts/<host>
+```
+
+Compare each printed UUID with the UUIDs of this machine's partitions:
+
+```sh
+lsblk -o NAME,FSTYPE,UUID
+```
+
+Delete every entry whose UUID `lsblk` does not list. Then format the changed
+files:
+
+```sh
+cd /etc/nixos
+sudo nix --extra-experimental-features 'nix-command flakes' fmt
+```
+
+### 4. Create and authorize an age key
 
 Generate a private key for this machine. Use an authorized private key from
 another machine or backup once to re-key the secrets.
@@ -134,7 +192,7 @@ password of `<user>` with this key. A failed decryption locks the account.
 
 The repository ignores `secrets/keys.txt`. Never add that private key to Git.
 
-### 4. Check and build the system
+### 5. Check and build the system
 
 Evaluate the flake and dry-build the declared host:
 
@@ -146,34 +204,37 @@ sudo nix --extra-experimental-features 'nix-command flakes' build \
 
 Fix every error before activation.
 
-### 5. Activate the system at the next boot
+### 6. Activate the system
 
 The configuration sets `users.mutableUsers = false`. Activation therefore
 removes every account that the flake does not declare. If the installer account
 has a name other than `<user>`, that account and its `sudo` access disappear
-after the reboot.
+immediately.
 
-Make the declared system the boot default, then reboot:
+Activate the declared system now:
 
 ```sh
 sudo env NIX_CONFIG='experimental-features = nix-command flakes' \
   nixos-rebuild switch --flake /etc/nixos#<host>
-sudo systemctl reboot
 ```
 
-The machine's system packages are installed, the correct desktop environment is
-opened on reboot
+Activation installs the system packages and makes the declared system the boot
+default. The installer desktop can stop or freeze, because the declared display
+manager replaces the installer's display manager.
 
-### 6. Log in on a text console
+Do not reboot yet. The declared desktop needs the user's home, so you activate
+that home from a text console first.
+
+### 7. Log in on a text console
 
 Press Ctrl+Alt+F3. Log in as `<user>` with the declared password.
 
 If the console prints `Login incorrect`, the password hash did not decrypt. Boot
-the installer USB and repeat the decrypt test from step 3 on the installed disk.
+the installer USB and repeat the decrypt test from step 4 on the installed disk.
 
 Run every remaining step on this console.
 
-### 7. Check the internet connection
+### 8. Check the internet connection
 
 Ask NetworkManager whether the machine reaches the internet:
 
@@ -181,7 +242,7 @@ Ask NetworkManager whether the machine reaches the internet:
 nmcli networking connectivity check
 ```
 
-The command prints `full` when the connection works. Continue with step 8.
+The command prints `full` when the connection works. Continue with step 9.
 
 If it prints `none`, `limited`, or `portal`, connect from the command line:
 
@@ -210,7 +271,7 @@ If it prints `none`, `limited`, or `portal`, connect from the command line:
 `portal` means that the network requires a sign-in page. Use another network,
 because a text console cannot open that page.
 
-### 8. Allow Nix to read the repository
+### 9. Allow Nix to read the repository
 
 The checkout is root-owned. Add its path to the temporary Git safety
 configuration of `<user>`:
@@ -219,7 +280,7 @@ configuration of `<user>`:
 nix run nixpkgs#git -- config --global --add safe.directory /etc/nixos
 ```
 
-### 9. Activate the user's home
+### 10. Activate the user's home
 
 Run Home Manager through Nix once. This activation installs the managed
 `home-manager`, `git`, `hr`, and `nr` commands.
@@ -234,9 +295,9 @@ The `-b backup` flag moves any stock file aside, such as niri's generated
 
 Future home rebuilds use `hr`.
 
-### 10. Load the declared desktop
+### 11. Load the declared desktop
 
-Reboot so the desktop starts with the activated home:
+Reboot so the declared desktop starts with the activated home:
 
 ```sh
 sudo systemctl reboot
@@ -251,7 +312,7 @@ The remaining steps only clean up repository permissions. An agent running as
 `<user>` can run them. Hosts with `role-desktop` let administrators use `sudo`
 without a password.
 
-### 11. Grant repository access
+### 12. Grant repository access
 
 Set ownership, writable modes, inheritance, and ACLs for the `config` group:
 
@@ -266,7 +327,7 @@ sudo nix shell nixpkgs#acl -c setfacl -R -d -m g:config:rwX .
 sudo chmod 600 secrets/keys.txt
 ```
 
-### 12. Remove the temporary Git configuration
+### 13. Remove the temporary Git configuration
 
 The managed Git configuration now contains the safe repository path. Remove the
 temporary file:
@@ -275,7 +336,7 @@ temporary file:
 rm -f ~/.gitconfig
 ```
 
-### 13. Pick up the group membership
+### 14. Pick up the group membership
 
 Log out and back in so the session receives `config` group membership. An agent
 cannot do this step for you.
