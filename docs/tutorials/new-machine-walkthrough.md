@@ -211,12 +211,15 @@ Fix every error before activation.
 
 ## 9. Activate the system
 
-On NixOS:
+On NixOS, make the declared system the boot default and reboot:
 
 ```sh
 sudo env NIX_CONFIG='experimental-features = nix-command flakes' \
-  nixos-rebuild switch --flake /etc/nixos#<host>
+  nixos-rebuild boot --flake /etc/nixos#<host>
+sudo systemctl reboot
 ```
+
+After the reboot, only declared accounts exist. Press Ctrl+Alt+F3 and log in as `<user>` with the declared password. If the installer account had another name, repeat step 7 as `<user>`. The NixOS section of the [bootstrap guide](../how-to/bootstrap-machine.md#nixos) also covers the network check on this console.
 
 On macOS:
 
@@ -228,17 +231,7 @@ sudo nix --extra-experimental-features 'nix-command flakes' run \
 
 The activation creates the `config` group and applies the declared account membership.
 
-## 10. Grant repository access
-
-Run the platform's **Grant repository access** section in the [bootstrap guide](../how-to/bootstrap-machine.md).
-
-Log out and back in after the permission commands. Confirm the new session contains the group:
-
-```sh
-groups | grep -w config
-```
-
-## 11. Activate the user home
+## 10. Activate the user home
 
 Run Home Manager once through Nix.
 
@@ -258,10 +251,16 @@ nix run github:nix-community/home-manager -- switch -b backup \
 
 The activation installs the managed `home-manager`, `git`, `hr`, and `nr` commands.
 
-Delete the temporary unmanaged Git configuration:
+On NixOS, run `sudo systemctl reboot` so the desktop starts with the activated home.
+
+## 11. Grant repository access
+
+Run the platform's **Finish setup** steps in the [bootstrap guide](../how-to/bootstrap-machine.md). They grant `config` group access and delete the temporary `~/.gitconfig`. An agent can run them.
+
+Log out and back in after the permission commands. Confirm the new session contains the group:
 
 ```sh
-rm -f ~/.gitconfig
+groups | grep -w config
 ```
 
 ## 12. Configure push access
