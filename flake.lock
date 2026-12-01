@@ -868,11 +868,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1796138984,
-        "narHash": "sha256-vjjohePOU3fwGusdps7VLn45LkxDywxC7BgDgieMp00=",
+        "lastModified": 1796159181,
+        "narHash": "sha256-3aV2MIVNr4PP/L3TYwm5vQveb9ZSvB6EQtfA5F4IiQ4=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "2d4f571d547bb1487e5de19e5204d1a2319875c2",
+        "rev": "f54804eab752e86bee3d44a6855567a35447239e",
         "type": "github"
       },
       "original": {
@@ -913,11 +913,11 @@
         "nixpkgs": "nixpkgs_8"
       },
       "locked": {
-        "lastModified": 1795910339,
-        "narHash": "sha256-q46KN+QmrbACln5iX/I7V7Ho6oQLKJmSK2CLc0SZmxs=",
+        "lastModified": 1796154421,
+        "narHash": "sha256-s8CWzWubnhhStUpq478VD0RUujxd1RlR2Xevf1els4A=",
         "owner": "notashelf",
         "repo": "nvf",
-        "rev": "36c2bc3995208871b1e631a82ab078770c6d6ee1",
+        "rev": "023d0142494ae6a62e6ae41e757fbc12be1271c9",
         "type": "github"
       },
       "original": {
@@ -945,11 +945,11 @@
     "pi-agent-browser-native": {
       "flake": false,
       "locked": {
-        "lastModified": 1796061781,
-        "narHash": "sha256-9gd53DoZgrLcBa7Cluj0O84O9qBhT/F3Q16lshmWH6k=",
+        "lastModified": 1796158738,
+        "narHash": "sha256-W7RiR0aPZT7MT4ReJ5UO4qJ39aCK3KhV2a9aGJYxehc=",
         "owner": "fitchmultz",
         "repo": "pi-agent-browser-native",
-        "rev": "ac4ff9bce61c5ccc7d040ebecd6e2fc9d6819c9f",
+        "rev": "0baf8431678a5ad571fea06c8e7a2d8e1e2b7f40",
         "type": "github"
       },
       "original": {

@@ -167,7 +167,10 @@ declaration, the rest are hand-written aspects.
 - `librewolf/` — privacy-hardened Firefox fork with separate work, strict,
   compatibility, and development profiles. See [LibreWolf](librewolf.md).
 - `logseq/`: outliner notes app. Every host receives it through
-  `globalPrograms`. The generated toggle installs nixpkgs' `logseq`.
+  `globalPrograms`. The generated toggle installs nixpkgs' `logseq_2`, the
+  DB edition, instead of the Markdown-only OG edition that nixpkgs ships as
+  `logseq`. The package provides the `logseq-app` desktop app and the
+  `logseq` CLI.
 - `mullvad-vpn/`: Mullvad VPN on Redwood, Spruce, and Aspen. On NixOS its
   `"custom"` way installs the daemon and GUI through `linux.systemConfig`. On
   macOS it installs the cask. Each platform's `systemConfig` also sets the
