@@ -51,20 +51,26 @@
         description = "Karabiner-Elements complex modification rules, merged into karabiner.json.";
       };
 
-      # Karabiner reads this file live. As a read-only store symlink it works
-      # fine, but edits made in the Karabiner GUI will not stick -- change the
-      # contributing feature instead.
+      # Copied, not symlinked: Karabiner warns when it cannot write
+      # karabiner.json and misses changes to a symlinked one. Each rebuild
+      # overwrites GUI edits -- change the contributing feature instead.
       config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-        xdg.configFile."karabiner/karabiner.json".text = builtins.toJSON {
-          profiles = [
-            {
-              name = "Default";
-              selected = true;
-              virtual_hid_keyboard.keyboard_type_v2 = "ansi";
-              complex_modifications.rules = config.karabiner.rules;
-            }
-          ];
-        };
+        home.activation.karabiner = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+          run install -Dm644 ${
+            pkgs.writeText "karabiner.json" (
+              builtins.toJSON {
+                profiles = [
+                  {
+                    name = "Default";
+                    selected = true;
+                    virtual_hid_keyboard.keyboard_type_v2 = "ansi";
+                    complex_modifications.rules = config.karabiner.rules;
+                  }
+                ];
+              }
+            )
+          } "${config.xdg.configHome}/karabiner/karabiner.json"
+        '';
       };
     };
 }
