@@ -402,6 +402,91 @@
       in `modules/programs/pi/extensions/ask-user/branch.ts`, explained in
       `docs/explanation/pi-ask-user.md`. Done means the spec no longer names
       the deleted module, or the spec is retired if its work already shipped.
+- [ ] Let Pi drive the user's ungoogled-chromium with saved logins, in two
+      modes. Source: the handoff `/home/jakeneau/agent-chromium-handoff.md`
+      plus a design session on 2026-11-28. Design is in progress and is not
+      yet approved.
+      Uses:
+      1. Visible: show the user a page, or fill a form such as a job
+         application.
+      2. Background: a headless check that the user never sees. Use it when
+         a site blocks the normal agent browser, or when the check needs the
+         user's state, such as a store's stock status.
+      The normal agent browser stays unchanged for ordinary lookups.
+      Proposed design:
+      - One persistent agent profile at
+        `~/.local/share/agent-browser/chromium`. The visible browser is its
+        only writer.
+      - Visible mode is a named session `chromium`. Its settings come from a
+        Nix-written `~/.agent-browser/chromium-visible.json` with `session`,
+        `profile`, `headed: true`, and `args: "--password-store=detect"`. On
+        macOS the file also sets `executablePath` to
+        `/Applications/Chromium.app/Contents/MacOS/Chromium`. Every Pi
+        session joins that one window, so no profile-lock conflict occurs.
+      - Background mode is a named session `chromium-background` from
+        `chromium-background.json`. It runs headless with an explicit
+        `idleTimeout` of about 5 minutes. It starts from a temporary copy of
+        the agent profile and discards the copy on close. Pi closes its own
+        tabs, and the idle timeout closes the browser even if Pi crashes.
+      - Pi passes `--config <absolute path>` on every call for a mode.
+        `modules/programs/pi/pi.nix` appends that instruction to
+        `agentContext`, so Nix can insert the absolute path. agent-browser
+        does not expand `~` in `--config`.
+      Verified on redwood with agent-browser 0.44.0:
+      - The llm-agents package wraps agent-browser with
+        `--set AGENT_BROWSER_EXECUTABLE_PATH <bundled chromium>`. That
+        variable overrides a config file's `executablePath`. A follow-up
+        call without `--executable-path` relaunches on the bundled Chromium
+        and loses the tabs.
+      - `--profile <name>` reads `~/.config/google-chrome` before
+        `~/.config/chromium`, and nothing changes that order. For a name,
+        agent-browser makes a temporary copy and deletes it on close. For a
+        path, agent-browser uses the directory in place.
+      - A path profile gets `--password-store=basic`, so cookies use a fixed
+        key. Adding `--password-store=detect` brings back the keyring
+        (cookies become `v11`).
+      - A second browser on the same profile directory aborts with
+        `Failed to create a ProcessSingleton`.
+      - agent-browser always passes `--disable-default-apps`, and that flag
+        blocks the uBlock Origin External Extensions install. Chromium
+        disables an unpacked copy from `--extension` with
+        `DISABLE_UNSUPPORTED_DEVELOPER_EXTENSION`.
+      - An explicit `idleTimeout` also closes headed browsers. The default
+        1-hour timeout exempts them. A 10-second test closed the browser and
+        deleted its temporary profile.
+      - The Pi extension closes only `sessionMode: "fresh"` browsers when Pi
+        quits. It keeps one of them per Pi session, so it cannot hold a
+        visible and a background browser together.
+      - Two headed named sessions from earlier job applications,
+        `gitlab-apply2` and `stripe-apply`, had run for 13 days.
+      Decisions still open, in this order:
+      1. How background mode copies the profile. The recommendation is to
+         patch agent-browser so that an environment variable adds the agent
+         profile folder to its name lookup. The alternatives are a symlink
+         from `~/.config/google-chrome` to the agent profile, or no copy at
+         all.
+      2. How long the visible window lives: until the user closes it, about
+         2 hours of idle time, or until Pi quits. Closing on quit needs a
+         small Pi extension.
+      3. How Linux selects ungoogled-chromium. Either
+         `.override { chromium = pkgs.ungoogled-chromium; }` on the
+         agent-browser package, which builds it locally, or
+         `--executable-path` on every call.
+      4. Whether to accept the agent profile without uBlock Origin.
+      Next steps: settle the decisions and write
+      `specs/agent-chromium-window.md`. Then implement it in
+      `modules/programs/pi/pi.nix`, update `docs/reference/pi.md`, and add
+      `docs/explanation/pi-chromium-window.md`. Validate with dry builds and
+      have the user run `hr`.
+      Done means:
+      - "Open Chromium" shows an ungoogled-chromium window on the agent
+        profile.
+      - A login survives into a new Pi session.
+      - Two concurrent Pi sessions share the window without a lock error.
+      - A background check runs headless with the user's logins and is gone
+        within the idle timeout after Pi quits.
+      Keep one fix separate: the global Pi `AGENTS.md` says that the `bash`
+      tool runs Fish, but it runs bash.
 
 ## Waiting on upstream
 
