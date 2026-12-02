@@ -170,7 +170,12 @@ declaration, the rest are hand-written aspects.
   `globalPrograms`. The generated toggle installs nixpkgs' `logseq_2`, the
   DB edition, instead of the Markdown-only OG edition that nixpkgs ships as
   `logseq`. The package provides the `logseq-app` desktop app and the
-  `logseq` CLI.
+  `logseq` CLI. In 2.0.2, the packaged CLI starts a worker script that cannot
+  load its dependencies, so every graph command fails with
+  `server-start-failed`. A higher-priority wrapper replaces `bin/logseq` and
+  sets `LOGSEQ_DB_WORKER_NODE_SCRIPT` to the desktop app's working copy. Any
+  other `logseq_2` version fails evaluation with an error that says to recheck
+  the defect, then delete the wrapper or raise the verified version.
 - `mullvad-vpn/`: Mullvad VPN on Redwood, Spruce, and Aspen. On NixOS its
   `"custom"` way installs the daemon and GUI through `linux.systemConfig`. On
   macOS it installs the cask. Each platform's `systemConfig` also sets the
