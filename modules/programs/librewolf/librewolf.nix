@@ -201,6 +201,36 @@
                 tags = [ "documentation" ];
                 url = "https://learn.arena.education/";
               }
+              {
+                name = "Read Later";
+                bookmarks = [
+                  {
+                    name = "The Elm Architecture";
+                    tags = [ "architecture" ];
+                    url = "https://guide.elm-lang.org/architecture/";
+                  }
+                  {
+                    name = "Elm: Commands and Subscriptions";
+                    tags = [ "architecture" ];
+                    url = "https://guide.elm-lang.org/effects/";
+                  }
+                  {
+                    name = "iced: Architecture";
+                    tags = [ "architecture" ];
+                    url = "https://book.iced.rs/architecture.html";
+                  }
+                  {
+                    name = "Crux: The Elm Architecture";
+                    tags = [ "architecture" ];
+                    url = "https://redbadger.github.io/crux/part-2/elm_architecture.html";
+                  }
+                  {
+                    name = "Functional Core, Imperative Shell";
+                    tags = [ "architecture" ];
+                    url = "https://www.destroyallsoftware.com/screencasts/catalog/functional-core-imperative-shell";
+                  }
+                ];
+              }
             ];
           }
         ];
