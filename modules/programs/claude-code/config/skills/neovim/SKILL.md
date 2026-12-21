@@ -181,7 +181,7 @@ home-manager equivalent) — nvf does not own that.
 
 ## Fitting it into this dendritic repo
 
-This repo is a flake-parts / dendritic config (see [[skill:nix-config]]).
+This repo is a flake-parts / dendritic config (see [[skill:system-config]]).
 Two clean ways to bring the standalone editor in:
 
 1. **Separate flake input (most "its own flake").** Keep the Neovim flake above
@@ -290,5 +290,5 @@ If the answer needed the code, the documentation has a gap. Report it.
 
 ## Related skills
 
-- [[skill:nix-config]] — the repository structure, rules, and the feature wiring this fits into
+- [[skill:system-config]] — the repository structure, rules, and the feature wiring this fits into
 - [[skill:machine-layout]] — where the repository is and how the user applies a change

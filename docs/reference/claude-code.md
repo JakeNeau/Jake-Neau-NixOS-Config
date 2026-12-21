@@ -3,8 +3,8 @@
 `modules/programs/claude-code/claude-code.nix` defines the
 `flake.programs.claude-code` declaration. The `jake.neau` user requests this
 program on cedar. The module installs Claude Code configuration, language
-servers, Model Context Protocol servers, hooks, commands, skills, and the
-writing linter. It also installs the Open Claude in Chrome browser extension.
+servers, Model Context Protocol servers, hooks, commands, skills, a subagent,
+and the writing linter. It also installs the Open Claude in Chrome browser extension.
 
 The subsystem rationale is in
 [The declarative Claude Code subsystem](../explanation/claude-code-config.md).
@@ -39,15 +39,56 @@ Claude Code does not discover skills under `.agents/skills/`. The
 `agents-skills-context` `SessionStart` hook lists each such skill's path and
 frontmatter at session start.
 
+## Skills, agents, commands, and rules
+
+Each skill is one `SKILL.md`. Claude Code loads a skill's body only when a task
+invokes it.
+
+| Skill | Subject |
+|---|---|
+| `brainstorming` | Turning an idea into an approved specification before implementation |
+| `claude-code-config` | Changing this module's own configuration |
+| `diataxis` | The four documentation types and their placement rules |
+| `machine-layout` | Where the Nix configuration lives and how the user applies a change |
+| `neovim` | Neovim configuration through nvf |
+| `reading-documentation` | Documentation-first navigation and gap reporting |
+| `reviewing-code` | Proving a diff correct line by line, with an evidence-backed verdict |
+| `system-config` | The repository's structure, rules, and edit procedures |
+| `verifying-tests` | Proving that each test fails as expected under an injected, reverted fault |
+| `writing` | The substance and form standard for all prose |
+| `writing-agents` | Authoring a subagent |
+| `writing-code` | The house style for code |
+| `writing-comments` | The house style for code comments |
+| `writing-documentation` | Documentation placement and the post-code documentation pass |
+| `writing-tests` | The house style for tests |
+
+The one managed subagent is `web-researcher`. It researches a question on the
+web and returns a recommendation with its sources.
+
+The commands are [`/writing-review`](#writing-review) and
+[`/comment-review`](#comment-review).
+
+The one rule is `nr-nrr`. It requires a confirmation before each `nr` or `nrr`
+run.
+
+`CLAUDE.md` carries the global instructions. It routes code, test, comment,
+review, prose, and documentation work to the matching skill.
+
 ## Hook registration
 
 `settingsPolicy.hooks` contains the complete registration array for each event.
-The activation merge replaces arrays rather than appending them.
+The activation merge replaces arrays rather than appending them. The merge
+never removes a key, so an event with no hook keeps an empty array. That array
+clears the registrations that an earlier policy wrote.
+
+| Event | Hook | Effect |
+|---|---|---|
+| `SessionStart` | `agents-skills-context` | Lists the project's `.agents/skills/` |
+| `PreToolUse` | `clickup-read-only` | Approves ClickUp read tools and escalates every other ClickUp tool to the user |
 
 A matcher filters a hook at registration time. An absent matcher receives every
 variant of that event. The `SessionStart` registration omits its matcher so it
-runs for startup, resume, clear, and compact. The `SubagentStop` registration
-also omits it because the hook self-filters from `agent_type` in the payload.
+runs for startup, resume, clear, and compact.
 
 ## Open Claude in Chrome
 
@@ -129,3 +170,12 @@ or commit range replaces that default.
 The command removes unsupported material, applies the required writing
 structure, runs `claude-writing-lint`, and reports retained heuristic
 exceptions. It changes no code logic.
+
+## `/comment-review`
+
+The managed `/comment-review [scope]` command conforms code comments to the
+`writing-comments` skill. With no scope, it reviews the comments changed in
+`git diff HEAD`. A file path selects every comment in that file.
+
+The command deletes comments that restate the code, then shortens, moves, or
+splits the rest. It changes no code logic.

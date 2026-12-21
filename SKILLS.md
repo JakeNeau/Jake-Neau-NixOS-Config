@@ -31,7 +31,7 @@ explanation](docs/explanation/claude-code-config.md).
 
 Skills specific to this nix-darwin repo live under `.agents/skills/`. Claude Code
 does not natively read `.agents/skills/`, so on these machines the global
-`agents-md-context` SessionStart hook surfaces them into each session.
+`agents-skills-context` SessionStart hook surfaces them into each session.
 
 - **nix-config** (`.agents/skills/nix-config/SKILL.md`) — how this configuration
   is structured and how to work in it: the three structured declarations

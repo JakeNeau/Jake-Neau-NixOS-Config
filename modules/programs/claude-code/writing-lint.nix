@@ -1,6 +1,6 @@
 {
   # Linter for the mechanical subset of the controlled-English form policy in
-  # ./config/skills/controlled-writing, which names this command.
+  # ./config/skills/writing, which names this command.
   perSystem =
     { pkgs, ... }:
     let

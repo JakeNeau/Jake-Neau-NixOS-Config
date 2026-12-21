@@ -47,7 +47,8 @@ The subsystem splits `~/.claude` by who writes it:
   (`'. * $policy'`, our keys win). The known sharp edge: the merge is
   additive — a key removed from the Nix side survives in the live file
   until deleted by hand — and jq's `*` replaces arrays wholesale, so each
-  hook event must list its complete set.
+  hook event must list its complete set. A hook event with no hook left
+  therefore keeps an empty array, which clears the old registrations.
 - **`keybindings.json` is read-only to Claude Code**, so it *is* a plain
   declarative file, like the status-line script.
 - **The MCP and LSP servers arrive as a plugin**, which home-manager links as
@@ -64,16 +65,19 @@ The subsystem splits `~/.claude` by who writes it:
 The sandbox policy auto-allows sandboxed bash — read-only commands plus
 network to the allowlisted domains in `_sandbox-allowed-domains.nix` —
 while writes and unlisted hosts still prompt. Hook registrations wire the
-development-flow hooks to tool events; the hook *scripts* are versioned in
-`config/hooks/` and materialised executable.
+hook scripts to events; the *scripts* are versioned in `config/hooks/` and
+materialised executable.
 
-Those hooks are deliberately **advisory**: every one of them injects context
-and none blocks a tool call. `code-flow-reminder` restates the stage order
-once a plan is approved, `code-flow-checklist` names any stage that never
-ran (once per session, so it doesn't repeat after every reply), and
-`edit-briefing` annotates an edit's accept/deny prompt. An earlier design enforced the same flow with hooks that blocked on exit 2, which made
-a legitimately scaled-down flow impossible to complete; the order now lives
-in the `code-writing-flow` skill and is followed by judgment.
+Only two hooks remain, and each does a job that instructions cannot.
+`agents-skills-context` lists a project's `.agents/skills/`, which Claude Code
+does not discover. `clickup-read-only` decides a permission, because ClickUp
+grants no read-only scope of its own.
+
+An earlier design drove a staged development flow with hooks, first blocking
+and then advisory. The instructions now live in `CLAUDE.md` and a small set of
+skills, and Claude follows them by judgment. A short instruction set costs
+less context in every session, and no hook repeats what the instructions
+already state.
 
 ## LSP servers pinned to the store
 

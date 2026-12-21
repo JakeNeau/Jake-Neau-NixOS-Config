@@ -1,153 +1,81 @@
 ---
 name: brainstorming
-description: How to turn an idea into a validated design before any implementation — explore the project context, ask clarifying questions one at a time, propose 2-3 approaches with trade-offs, present the design in sections for incremental approval, and capture the approved result as the Spec section of a specs/ file per [[skill:specs]], handing off to [[skill:writing-plans]]. Use when starting any creative work — creating a feature, building a component, adding functionality, or modifying behavior — before writing any code, however simple the change seems.
+description: Turn an idea into an approved, project-aligned design before implementation. Use for explicit brainstorming requests and changes with unresolved product, behavior, or architecture decisions. Inspect evidence, resolve one decision at a time, compare approaches, validate the design, and write its specification.
 ---
 
-# Brainstorming ideas into designs
+# Brainstorm a design
 
-Turn ideas into fully formed designs and specs through natural collaborative
-dialogue. Start by understanding the current project context, then ask questions
-one at a time to refine the idea. Once you understand what you're building,
-present the design and get the user's approval.
+Turn the idea into an approved specification. Keep the process proportional to
+the change.
 
-<HARD-GATE>
-Do NOT invoke any implementation skill, write any code, scaffold any project, or
-take any implementation action until you have presented a design and the user
-has approved it. This applies to EVERY project regardless of perceived
-simplicity.
-</HARD-GATE>
+## Gate implementation
 
-## Anti-pattern: "this is too simple to need a design"
+Before design approval, do not write implementation files, scaffold, create an
+implementation plan, or start implementation. You may inspect evidence and
+discuss the design. A small change needs a small design, not a skipped design.
 
-Every project goes through this process. A todo list, a single-function utility,
-a config change — all of them. "Simple" projects are where unexamined
-assumptions cause the most wasted work. The design can be short (a few sentences
-for truly simple projects), but you MUST present it and get approval.
+## 1. Establish context
 
-## Checklist
+Read the project's documentation before code for high-level behavior. Inspect
+relevant code and history only as needed. Learn the existing architecture,
+conventions, current behavior, specification format, and acceptance criteria.
 
-Complete these steps in order:
+Answer repository questions from evidence instead of asking the user. Separate
+confirmed facts from assumptions. If the request spans independent subsystems,
+propose boundaries and ordering. Ask which bounded part to design first.
 
-1. **Explore project context** — check files, docs, recent commits.
-2. **Ask clarifying questions** — one at a time; understand purpose,
-   constraints, success criteria.
-3. **Propose 2-3 approaches** — with trade-offs and your recommendation.
-4. **Present the design** — in sections scaled to their complexity; get the
-   user's approval after each section.
-5. **Write the spec** — capture the validated design as the `## Spec` section of
-   a file in the project's `specs/` directory, per [[skill:specs]].
-6. **Spec self-review** — quick inline check for placeholders, contradictions,
-   ambiguity, and scope (see below).
-7. **User reviews the written spec** — ask the user to review the spec file
-   before proceeding.
-8. **Transition to planning** — invoke [[skill:writing-plans]] to fill the
-   spec's `## Plan` / `## Tasks`. That is the ONLY skill you invoke after
-   brainstorming; never jump straight to implementation.
+## 2. Resolve decisions
 
-## The process
+Ask one material question per turn. Stop asking when the purpose, scope,
+constraints, and success criteria are clear.
 
-**Understanding the idea:**
+Call `AskUserQuestion` only when you need the user to choose. Offer concise
+options. Put the recommended option first and explain its decisive trade-off.
+Omit previews unless concrete code or configuration helps comparison. Do not
+ask low-value preference questions.
 
-- Check out the current project state first (files, docs, recent commits).
-- Before asking detailed questions, assess scope: if the request describes
-  multiple independent subsystems (e.g. "build a platform with chat, file
-  storage, billing, and analytics"), flag this immediately. Don't spend
-  questions refining details of a project that needs to be decomposed first.
-- If the project is too large for a single spec, help the user decompose it into
-  sub-projects: what are the independent pieces, how do they relate, what order
-  should they be built? Then brainstorm the first sub-project through the normal
-  design flow. Each sub-project gets its own spec → plan → implementation cycle.
-- For appropriately-scoped projects, ask questions one at a time to refine the
-  idea. Prefer multiple choice when possible, but open-ended is fine too.
-- Only one question per message — if a topic needs more exploration, break it
-  into multiple questions.
-- Focus on understanding: purpose, constraints, success criteria.
+## 3. Compare approaches
 
-**Exploring approaches:**
+Present two or three viable approaches with relevant trade-offs and a
+recommendation. Compare only factors that can change the decision, such as
+complexity, compatibility, maintenance, migration risk, or reversibility. If
+only one approach is credible, state why instead of inventing alternatives.
+Obtain the user's choice when it affects the design.
 
-- Propose 2-3 different approaches with trade-offs.
-- Present options conversationally, leading with your recommended option and
-  the reasoning behind it.
+## 4. Validate the design
 
-**Presenting the design:**
+Present a design that covers only applicable concerns:
 
-- Once you believe you understand what you're building, present the design.
-- Scale each section to its complexity: a few sentences if straightforward, up
-  to 200-300 words if nuanced.
-- Ask after each section whether it looks right so far.
-- Cover: architecture, components, data flow, error handling, testing.
-- Be ready to go back and clarify if something doesn't make sense.
+- scope, observable behavior, and non-goals
+- component boundaries, interfaces, dependencies, and data flow
+- failures, validation, compatibility, and rollout
+- verification and acceptance criteria
 
-**Design for isolation and clarity:**
+Follow existing patterns and exclude unrelated refactoring. Use one approval
+checkpoint for a compact design. Split a complex design into a few coherent
+checkpoints. The final checkpoint must request explicit design approval and
+propose the exact specification path. Do not write the file before approval.
 
-- Break the system into smaller units that each have one clear purpose,
-  communicate through well-defined interfaces, and can be understood and tested
-  independently.
-- For each unit, you should be able to answer: what does it do, how do you use
-  it, and what does it depend on?
-- Can someone understand what a unit does without reading its internals? Can you
-  change the internals without breaking consumers? If not, the boundaries need
-  work.
-- Smaller, well-bounded units are also easier for you to work with — you reason
-  better about code you can hold in context at once, and your edits are more
-  reliable when files are focused. A file growing large is often a signal it's
-  doing too much.
+## 5. Write and review the specification
 
-**Working in existing codebases:**
+Use the project's established specification location and format. When the
+project uses this Nix repository's convention, create
+`specs/<short-kebab-name>.md` with this structure:
 
-- Explore the current structure before proposing changes. Follow existing
-  patterns.
-- Where existing code has problems that affect the work (a file that's grown too
-  large, unclear boundaries, tangled responsibilities), include targeted
-  improvements as part of the design — the way a good developer improves code
-  they're working in.
-- Don't propose unrelated refactoring. Stay focused on what serves the current
-  goal.
+```markdown
+## Spec
 
-## After the design
+[approved design]
 
-**Write the spec:** save the validated design as the `## Spec` section of a
-short-named file in the project's `specs/` directory (see [[skill:specs]] for
-the layout and lifecycle).
+## Plan
 
-**Spec self-review:** look at the written spec with fresh eyes:
+## Tasks
+```
 
-1. **Placeholder scan:** any "TBD", "TODO", incomplete sections, or vague
-   requirements? Fix them.
-2. **Internal consistency:** do any sections contradict each other? Does the
-   architecture match the feature descriptions?
-3. **Scope check:** is this focused enough for a single implementation plan, or
-   does it need decomposition?
-4. **Ambiguity check:** could any requirement be interpreted two different ways?
-   If so, pick one and make it explicit.
+Fill only `## Spec`. Do not add unapproved scope or implementation planning.
+Review the file for placeholders, contradictions, ambiguity, unsupported
+claims, missing acceptance criteria, and excessive scope. Fix defects, then ask
+the user to approve the exact file. Repeat review after requested changes.
 
-Fix any issues inline. For an adversarial pass, have [[agent:plan-verifier]]
-vet the spec against the real codebase.
-
-**User review gate:** after the self-review passes, ask the user to review the
-written spec before proceeding. Wait for their response; if they request
-changes, make them and re-run the self-review. Only proceed once the user
-approves.
-
-**Planning:** invoke [[skill:writing-plans]] to turn the approved spec into the
-implementation plan. Do NOT invoke any other skill.
-
-## Key principles
-
-- **One question at a time** — don't overwhelm with multiple questions.
-- **Multiple choice preferred** — easier to answer than open-ended when
-  possible.
-- **YAGNI ruthlessly** — remove unnecessary features from all designs.
-- **Explore alternatives** — always propose 2-3 approaches before settling.
-- **Incremental validation** — present the design, get approval before moving
-  on.
-- **Be flexible** — go back and clarify when something doesn't make sense.
-
-*Adapted from [Superpowers](https://github.com/obra/superpowers) by Jesse
-Vincent (MIT).*
-
-## Related skills
-
-- [[skill:specs]] — where the approved design lands (the `## Spec` section) and its lifecycle
-- [[skill:writing-plans]] — the next and only step after the design is approved
-- [[agent:plan-verifier]] — adversarial verification of the written spec
+After file approval, stop. Do not begin planning or implementation until the
+user asks.

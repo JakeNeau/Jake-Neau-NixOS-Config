@@ -1,6 +1,6 @@
 # Why Claude Code separates writing form from substance
 
-Claude Code uses one writing system for replies, plans, subagent briefs, review findings, status reports, commit text, documentation, comments, and interface strings. The system splits into a form policy and a substance policy.
+Claude Code uses one writing system for replies, plans, subagent briefs, review findings, status reports, commit text, documentation, comments, and interface strings. The `writing` skill holds the system in two parts, a substance policy and a form policy.
 
 A form policy can remove common language defects. It cannot decide whether a claim is necessary, supported, connected, or useful. The system therefore carries one policy for each problem.
 
@@ -41,9 +41,11 @@ Two failures matter most for an agent. A quoted tool result without its conclusi
 
 Claude Code loads every skill description at startup and loads a skill body only on request. A description states when a skill applies. It cannot state the order of work, the exceptions, or the check.
 
-The global context therefore carries one writing instruction. That instruction routes each prose task to the `writing` router skill. The router holds the classification table and the mandatory order of work. It names the substance and form policies that the artifact needs.
+The global context therefore carries one writing instruction. That instruction routes each prose task to the `writing` skill. The skill holds the artifact structures, the substance audit, the form rules, and the final check. It sends a code comment to `writing-comments` and documentation placement to `writing-documentation`.
 
-Policy bodies stay outside the startup context. Each selected body loads at most once per task. This design pays the context cost only when Claude writes prose.
+The skill body stays outside the startup context and loads at most once per task. This design pays the context cost only when Claude writes prose.
+
+An earlier design split the system across a router skill and separate policy skills. One skill now holds both policies, so a prose task needs one load.
 
 ## Separate checks match separate failures
 
@@ -53,4 +55,4 @@ Form and substance fail in different ways, so each failure gets its own check.
 
 The linter cannot judge truth, relevance, causal reasoning, or significance. Only the substance policy reaches those qualities. The `/writing-review` command therefore runs the substance audit before any form change. That order keeps a style pass from erasing a real gap.
 
-A terminal reply has no file to lint and no revise-before-send event. The form policy therefore ends with a checklist to apply before delivery. That checklist is the only guard on conversational output.
+A terminal reply has no file to lint and no revise-before-send event. The skill therefore ends with a checklist to apply before delivery. That checklist is the only guard on conversational output.

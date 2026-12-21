@@ -1,73 +1,126 @@
 ---
 name: writing
-description: Routes every prose task through the house writing system. It classifies the artifact, orders substance before form, protects exact text, and names the claude-writing-lint check. Use before writing or revising any prose. This covers terminal replies, plans, subagent briefs, review findings, status reports, commit and pull-request text, TODO entries, documentation, comments, and interface strings.
+description: The house writing standard for every prose task. It decides what to claim and in what order, then applies the controlled-English form and final check. Use before writing or revising user replies, documentation, comments, plans, reviews, errors, interface text, commit text, pull-request text, or release notes.
 ---
 
-# Writing router
+# Writing
 
-Claude Code loads every skill description at startup and loads a body with the
-`Skill` tool. A description states when a skill applies. It cannot state the
-order of work, the exceptions, or the check. This router holds those rules.
+Build the substance first. Apply the form rules second. A form pass must never
+hide a missing mechanism or delete a necessary limit.
 
-## Order of work
+For a code comment, first load [[skill:writing-comments]]. For documentation
+placement, first load [[skill:writing-documentation]]. A short acknowledgment
+needs only the form rules.
 
-1. Classify the artifact with the table below.
-2. Load each policy that the matching row names.
-3. Build the substance before you apply the form rules.
-4. Run `claude-writing-lint` on each changed Markdown or plain-text file.
+## Substance
 
-The order is mandatory. A form pass must never hide a missing mechanism or
-delete a necessary limit. Load each policy at most once per task.
+Build a content model before drafting:
 
-## Classify the artifact
+1. **Purpose:** Name the question to answer or the result to produce.
+2. **Reader:** Identify what the reader knows and needs next.
+3. **Claims:** Keep only necessary facts, judgments, and recommendations.
+4. **Support:** Ground each material claim in observation, sources, tests, code behavior, or explicit reasoning.
+5. **Relations:** State the mechanism, cause, contrast, limit, or trade-off that connects the claims.
+6. **Consequence:** State what the reader must understand, decide, or do.
 
-| Artifact | Policies to load |
+Use **claim, support, meaning** as the shared test. Do not print these labels
+unless the artifact needs them. True facts without a clear relationship or
+significance are not sufficient.
+
+### Artifact structures
+
+| Artifact | Required order |
 |---|---|
-| Terminal reply to the user | [[skill:writing-substance]], [[skill:controlled-writing]] |
-| Plan-mode plan or spec | [[skill:writing-substance]], [[skill:controlled-writing]] |
-| Subagent brief or task handoff | [[skill:writing-substance]], [[skill:controlled-writing]] |
-| Code-review finding | [[skill:writing-substance]], [[skill:controlled-writing]] |
-| Status or progress report | [[skill:writing-substance]], [[skill:controlled-writing]] |
-| Commit message or pull-request text | [[skill:writing-substance]], [[skill:controlled-writing]] |
-| TODO entry | [[skill:controlled-writing]] |
-| Documentation page | [[skill:documentation]] and [[skill:diataxis]] first, then both writing policies |
-| Code comment | [[skill:comments]] first, then [[skill:controlled-writing]] |
-| Error message or other interface string | [[skill:controlled-writing]] |
+| User reply | answer, support, consequence or next action |
+| Explanation | claim, mechanism, boundary, implication |
+| Procedure | condition, action, expected result |
+| Decision | choice, reasons, alternatives or trade-offs |
+| Reference | subject, exact behavior, constraints and exceptions |
+| Review | finding, evidence, impact, correction |
+| Comment | hidden reason or invariant, consequence |
+| Status report | result, evidence, remaining issue |
 
-A mixed artifact takes every matching row. A plan that documents a new
-capability therefore loads the documentation policies too.
+Apply the matching structure to each section of a mixed document. Compress
+short answers instead of printing empty slots.
 
-## Exceptions
+### Substance audit
 
-A short acknowledgment needs the form policy alone. A one-line confirmation and
-a direct answer that carries no material claim both qualify.
+Remove content that fails one of these tests:
 
-Never restyle exact code, identifiers, commands, file paths, quotations, API
-names, tool output, legal text, generated text, or machine directives. Accuracy
-outranks every form limit.
+- A material claim has no support or states more certainty than its support allows.
+- A fact does not serve the purpose.
+- A conclusion repeats or appears after unnecessary background.
+- A causal claim names no mechanism.
+- Evidence appears without the conclusion that it establishes.
+- A benefit names no concrete actor and effect.
+- A citation, caveat, or background detail changes no confidence, understanding, or action.
 
-## The mechanical check
+When a claim lacks support, remove it, mark the uncertainty, or ask for the
+missing information. Never invent support to improve fluency.
 
-After you change a standalone prose file, run the linter:
+## Form
+
+Write austere technical English. Preserve accuracy and necessary detail.
+
+### Vocabulary
+
+- Use one term for each concept.
+- Use the shortest common word that keeps the exact meaning.
+- Use a concrete noun when a vague label or pronoun has an unclear referent.
+- Give each technical term one meaning.
+- Use American spelling.
+
+### Sentences
+
+- Put one claim or action in each sentence.
+- When you know the actor, name it and use active voice.
+- Express an action with a verb instead of a noun phrase.
+- Put a condition before its dependent action.
+- Use simple verb tenses.
+- Use `must` for a requirement, `may` for permission, and `can` for capability.
+- Limit an instruction to 20 words.
+- Limit a descriptive sentence to 25 words.
+- Use complete sentences without contractions.
+- Use no semicolon or em dash.
+
+### Structure
+
+- Give each paragraph one topic and no more than six sentences.
+- Use numbered vertical lists for ordered actions.
+- Use bullets for parallel facts or choices.
+- Keep evidence next to its claim.
+- Keep a limit or exception next to the rule that it constrains.
+
+### Protected text and precedence
+
+Preserve exact code, identifiers, commands, quotations, API names, error text,
+legal text, generated text, and machine directives.
+
+Accuracy and protected text take priority over form limits. Substantive
+structure also takes priority over form limits. Split or reorganize accurate
+content instead of deleting necessary detail.
+
+## Final check
+
+Before sending user-facing prose, verify these conditions:
+
+1. Each sentence has one claim or action.
+2. Each term keeps one meaning.
+3. Each material claim has support and explained significance.
+4. Deleting more text would remove necessary information.
+5. The prose meets the mechanical rules.
+
+After changing a Markdown or plain-text file, run:
 
 ```sh
-claude-writing-lint <file>
+claude-writing-lint <changed-file>
 ```
 
-The linter reports deterministic form violations and heuristic candidates.
-Resolve each valid finding. Report a heuristic exception with its reason instead
-of distorting accurate text. Do not lint a whole source file to reach an
-embedded comment or interface string. Review that prose against the loaded
-policies instead.
-
-A terminal reply has no file to lint. Apply the form policy's final check before
-you send it.
+Resolve valid findings. Report heuristic exceptions instead of distorting
+accurate text. Do not lint an entire source file to check embedded comments or
+interface strings. Review that prose with this skill instead.
 
 ## Related skills
 
-- [[skill:writing-substance]]: select, support, connect, and order the content.
-- [[skill:controlled-writing]]: apply the controlled-English form rules.
-- [[skill:comments]]: decide whether a code comment exists and what it says.
-- [[skill:documentation]]: choose the documentation type and where it belongs.
-- [[skill:diataxis]]: keep tutorials, how-to guides, reference, and explanation separate.
-- [[skill:using-skills]]: the general rule that this router applies to prose.
+- [[skill:writing-comments]]: decide whether a code comment exists and what it says.
+- [[skill:writing-documentation]]: establish documentation architecture and placement.

@@ -107,44 +107,22 @@
             };
           in
           {
-            # Annotates an edit's accept/deny prompt with a WHY/WHAT/WHERE/RELATES
-            # briefing (edit-briefing spec). Advisory only — it never blocks an edit.
+            # Auto-approves ClickUp's read tools and escalates every other one to
+            # the user, because ClickUp grants no read-only scope of its own.
             PreToolUse = [
-              {
-                matcher = "Edit|Write";
-                hooks = [ (cmd "~/.claude/hooks/edit-briefing") ];
-              }
-              # Auto-approves ClickUp's read tools and escalates every other one to
-              # the user. Unlike the briefings above this one does decide, because
-              # ClickUp grants no read-only scope of its own.
               {
                 matcher = "mcp__clickup__.*";
                 hooks = [ (cmd "~/.claude/hooks/clickup-read-only") ];
               }
             ];
-            # Restates the code-writing-flow order once the plan is approved.
-            PostToolUse = [
-              {
-                matcher = "ExitPlanMode";
-                hooks = [ (cmd "~/.claude/hooks/code-flow-reminder") ];
-              }
-            ];
-            # Names any code-writing-flow stage that never ran. Both of these are soft
-            # gates: they only inject context, so neither can block a stop or a tool
-            # call the way the gates they replaced did.
-            Stop = [
-              {
-                hooks = [ (cmd "~/.claude/hooks/code-flow-checklist") ];
-              }
-            ];
+            # The merge never removes a key, so empty lists clear the hooks an
+            # earlier policy registered for these events.
+            PostToolUse = [ ];
+            Stop = [ ];
+            # Claude Code does not discover .agents/skills/; list those skills
             SessionStart = [
               {
-                hooks = [
-                  # Claude Code does not discover .agents/skills/; list those skills
-                  (cmd "~/.claude/hooks/agents-skills-context")
-                  # development-flow map (the hook explains why it lives there, not in CLAUDE.md)
-                  (cmd "~/.claude/hooks/session-flow-map")
-                ];
+                hooks = [ (cmd "~/.claude/hooks/agents-skills-context") ];
               }
             ];
           };

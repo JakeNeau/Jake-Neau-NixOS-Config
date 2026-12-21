@@ -21,7 +21,7 @@ scope requires. Work in this order:
 6. Run `claude-writing-lint` on each supported Markdown and plain-text file.
 7. Resolve the valid findings. Record each retained heuristic exception with its reason.
 
-For a code comment, follow [[skill:comments]] before you change its form.
+For a code comment, follow [[skill:writing-comments]] before you change its form.
 Preserve exact code, identifiers, commands, quotations, machine directives,
 legal notices, generated content, and tool output.
 

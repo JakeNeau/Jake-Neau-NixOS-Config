@@ -1,88 +1,104 @@
 ---
 name: claude-code-config
-description: How to add or change Claude Code's own configuration on this machine — skills, agents, slash commands, rules, hooks, MCP servers, and the global CLAUDE.md. All of it is generated declaratively by Nix from a flake; the live files under ~/.claude are read-only symlinks and must never be edited directly. Use when asked to create, edit, or remove a skill/agent/command/rule/hook/MCP server for Claude (globally or "for me"), or to change global Claude Code config, so the change lands in the flake and is shared across all the user's machines.
+description: >
+  How to change Claude Code's own configuration: the global CLAUDE.md, skills,
+  agents, slash commands, rules, hooks, settings policy, and the MCP and LSP
+  servers. All of it is generated from modules/programs/claude-code/ in the
+  user's Nix configuration. Use before creating, editing, or removing any of
+  those, including every new skill.
 ---
 
-# Editing Claude Code's own config
+# Editing Claude Code's configuration
 
-**This config is declarative. Never edit `~/.claude` directly.** The files under
-`~/.claude/{agents,commands,rules,hooks,skills}/` and `~/.claude/CLAUDE.md` are
-read-only Nix-store symlinks generated from the flake — editing them fails, and
-any stray file you drop in is erased on the next rebuild. Always edit the source
-in the repo instead.
+Claude Code's configuration is part of the Nix configuration. Follow
+[[skill:system-config]] for the repository rules and [[skill:machine-layout]]
+for where the repository is and how the user applies a change. Never edit the
+managed files under `~/.claude/` directly. Home Manager regenerates them on
+every rebuild.
 
-## Where the source lives
+This tree is self-contained. It shares no file with another coding agent's
+configuration and never names one.
 
-`modules/programs/claude-code/config/` in the Nix config repo
-(`/etc/nix-darwin` on macOS, `/etc/nixos` on NixOS — see [[skill:machine-layout]]).
+## Where it lives
 
-## Two ways to edit config
+Everything is under `modules/programs/claude-code/`:
 
-**1. File-based** — create or edit a file under `config/<subdir>/`:
+- `claude-code.nix`: the `flake.programs.claude-code` declaration, the settings
+  policy, the MCP and LSP servers, and the wiring of every file below into
+  `~/.claude/`.
+- `config/CLAUDE.md`: the global context file.
+- `config/skills/<name>/SKILL.md`: the skills.
+- `config/agents/<name>.md`: subagents, per [[skill:writing-agents]].
+- `config/commands/<name>.md`: slash commands, each a `/<name>` command.
+- `config/rules/<name>.md`: rules, loaded into every session as memory.
+- `config/hooks/<name>`: hook scripts, installed executable.
+- `writing/`: the `claude-writing-lint` command.
 
-| Edit this source file | Becomes |
-| --- | --- |
-| `config/agents/<name>.md` | `~/.claude/agents/<name>.md` |
-| `config/commands/<name>.md` | `~/.claude/commands/<name>.md` |
-| `config/rules/<name>.md` | `~/.claude/rules/<name>.md` |
-| `config/hooks/<name>` | `~/.claude/hooks/<name>` (verbatim, executable) |
-| `config/skills/<name>/SKILL.md` | `~/.claude/skills/<name>/SKILL.md` |
-| `config/CLAUDE.md` | `~/.claude/CLAUDE.md` (global context) |
+`docs/reference/claude-code.md` describes the whole module and names each
+skill, agent, and command. Update it in the same change.
 
-**2. Nix-attrset** — edit Nix code, *not* a file under `config/`:
+## Skills
 
-- **LSP servers** → the `lspServers` attrset in `claude-code.nix`
-  (see [[skill:configuring-lsp-servers]]).
-- **MCP servers** → `programs.mcp.servers`, pulled in via `enableMcpIntegration`
-  (see [[skill:configuring-mcp-servers]]).
-- **Plugins** → an `enabledPlugins` entry in the `settingsPolicy` attrset in
-  `claude-code.nix`, plus a one-time `claude plugin install` per machine
-  (see [[skill:configuring-plugins]]).
+Every skill under `config/skills/` is global. A new skill for Claude Code goes
+there unless the user states otherwise when creating it. A skill that belongs
+to one project stays in that project's `.agents/skills/` and is never made
+global.
 
-**Hooks are two declarative steps:** ship the script under `config/hooks/`
-*and* register it in the `settingsPolicy.hooks` attrset in `claude-code.nix`
-(deep-merged into `settings.json` at activation) — a script alone does not fire.
-See [[skill:writing-hooks]].
+A global skill's name and description enter every session's context, so keep
+the description to the trigger and the scope. The body loads only when Claude
+Code invokes the skill with the `Skill` tool. A `[[skill:<name>]]` link names a
+skill to load that way.
 
-## Per-config-type guides — read the matching one before editing
+To add or remove a skill:
 
-Each config type has its own best-practices skill. Read the relevant one first:
+1. Create or delete `config/skills/<name>/SKILL.md` with `name` and
+   `description` frontmatter. The module reads only `SKILL.md`, so a skill
+   cannot ship supporting files.
+2. Add or remove every `[[skill:<name>]]` link that points at it.
+3. Describe it in `docs/reference/claude-code.md`.
 
-- [[skill:writing-agents]] — subagents (`config/agents/`); e.g. [[agent:code-reviewer]], [[agent:web-researcher]]
-- [[skill:writing-commands]] — slash commands (`config/commands/`)
-- [[skill:writing-rules]] — auto-loaded rules / memory (`config/rules/`)
-- [[skill:writing-hooks]] — event hooks (`config/hooks/` script + `settingsPolicy.hooks` registration)
-- [[skill:writing-skills]] — skills (one `SKILL.md` per skill, no supporting files)
-- [[skill:writing-claude-md]] — the global `CLAUDE.md` and memory
-- [[skill:configuring-lsp-servers]] — language servers (Nix attrset)
-- [[skill:configuring-mcp-servers]] — MCP servers (Nix attrset)
-- [[skill:configuring-plugins]] — marketplace plugins (settingsPolicy attrset + per-machine install)
+## Commands, rules, and context
 
-Not yet wired here (upstream supports it — future skill):
-[[skill:configuring-output-styles]].
+A slash command is a Markdown file with `description` and `argument-hint`
+frontmatter. Its body is the prompt, and `$ARGUMENTS` holds the text after the
+command name. A rule is a Markdown file that every session loads, so keep it
+short. `claude-code.nix` reads every file under `config/commands/` and
+`config/rules/` automatically. `CLAUDE.md` is read verbatim.
 
-## Not managed by Nix — edit live, no rebuild
+## Hooks
 
-`~/.claude/settings.json` (effort level, theme), `~/.claude/keybindings.json`,
-and runtime state (history, sessions, caches) stay mutable on purpose. Change
-these in place; do not move them into the flake. Note that policy keys merged in
-from `settingsPolicy` (sandbox, plugins, hooks) are owned by the flake — change
-those in `claude-code.nix`, not here.
+A hook needs two declarations:
 
-## Workflow
+1. The script under `config/hooks/<name>`. It reads the event as JSON on
+   standard input.
+2. Its registration in `settingsPolicy.hooks` in `claude-code.nix`.
 
-1. Edit or create the matching source file under `config/`.
-2. `git add` it — the flake only sees git-tracked files, so an untracked file is
-   invisible to the build.
-3. Rebuild to apply. Changes are inert until then.
+Each event's list in `settingsPolicy.hooks` must be complete. The activation
+merge replaces a list and never removes a key, so clear an event with an empty
+list instead of deleting it.
 
-Do **not** run `switch` / `nr` yourself (see [[skill:machine-layout]]); stage the
-change and let the user rebuild.
+## Settings, MCP servers, and LSP servers
 
-Routing every change through the flake is what keeps this config reproducible and
-identical across all the user's machines.
+Claude Code rewrites `~/.claude/settings.json` at runtime, so Nix does not own
+that file. Home activation merges the `settingsPolicy` attribute set into it.
+Sandbox policy, plugins, the status line, and hooks belong there.
+
+Declare an MCP server in `programs.mcp.servers` and an LSP server in the
+`lspServers` attribute set, both in `claude-code.nix`. Pin each command to a
+Nix store path. Keep secrets out of both.
+
+## Validate
+
+```sh
+nix flake check
+nix build '.#homeConfigurations."<user>@<host>".activationPackage' --no-link
+```
+
+`git add` a new file first, because flake evaluation ignores untracked files.
+Never run `hr` or a `switch` command. The `nr-nrr` rule governs `nr` and `nrr`.
 
 ## Related skills
 
-- [[skill:writing-skills]] — read before authoring or editing a skill
-- [[skill:machine-layout]] — where the Nix config lives and how a rebuild is applied
+- [[skill:system-config]]: the repository rules and edit procedures
+- [[skill:machine-layout]]: where the repository is and how a change is applied
+- [[skill:writing-agents]]: creating and changing subagents
