@@ -243,6 +243,7 @@
         chrome-mask
         darkreader
         don-t-fuck-with-paste
+        redirector
         return-youtube-dislikes
         sponsorblock
         tridactyl
@@ -255,6 +256,7 @@
         chrome-mask
         darkreader
         don-t-fuck-with-paste
+        redirector
         tridactyl
         ublock-origin
       ];
@@ -284,14 +286,73 @@
         };
       };
 
+      mkPageRedirect =
+        {
+          description,
+          exampleUrl,
+          includePattern,
+          redirectUrl,
+        }:
+        {
+          inherit
+            description
+            exampleUrl
+            includePattern
+            redirectUrl
+            ;
+          patternType = "R";
+          appliesTo = [ "main_frame" ];
+        };
+
+      redirectorSettings = {
+        settings."redirector@einaregilsson.com" = {
+          force = true;
+          settings.redirects = map mkPageRedirect [
+            {
+              description = "Reddit to Redlib";
+              exampleUrl = "https://www.reddit.com/r/NixOS";
+              # Redlib has no /media route, so Reddit must serve its image viewer
+              includePattern = ''^https?://(?:(?:www|old|new)\.)?reddit\.com/(?!media\b)(.*)$'';
+              redirectUrl = "https://r.naa.gg/$1";
+            }
+            {
+              description = "YouTube to Invidious";
+              exampleUrl = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
+              includePattern = ''^https?://(?:(?:www|m)\.)?youtube\.com/(.*)$'';
+              redirectUrl = "https://invidious.nerdvpn.de/$1";
+            }
+            {
+              description = "YouTube short links to Invidious";
+              exampleUrl = "https://youtu.be/jNQXAC9IVRw?t=5";
+              includePattern = ''^https?://youtu\.be/([^?]+)\??(.*)$'';
+              redirectUrl = "https://invidious.nerdvpn.de/watch?v=$1&$2";
+            }
+            {
+              description = "Imgur to Rimgo";
+              exampleUrl = "https://imgur.com/gallery/funny";
+              includePattern = ''^https?://(?:(?:www|m|i)\.)?imgur\.com/(.*)$'';
+              redirectUrl = "https://rimgo.privacyredirect.com/$1";
+            }
+            {
+              description = "Genius to Dumb";
+              exampleUrl = "https://genius.com/Rick-astley-never-gonna-give-you-up-lyrics";
+              includePattern = ''^https?://(?:www\.)?genius\.com/(.*)$'';
+              redirectUrl = "https://dumb.bloat.cat/$1";
+            }
+          ];
+        };
+      };
+
       strictExtensions = lib.mkMerge [
         (mkExtensions strictExtensionPackages)
         ublockSettings
+        redirectorSettings
       ];
 
       workExtensions = lib.mkMerge [
         (mkExtensions workExtensionPackages)
         ublockSettings
+        redirectorSettings
       ];
 
       compatibilityExtensions = mkExtensions compatibilityExtensionPackages;

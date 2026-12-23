@@ -7,14 +7,36 @@ profiles with separate state and command and graphical launchers.
 
 | Profile | Purpose | Extensions | Privacy mode | Stylix |
 |---|---|---|---|---|
-| `work` | Default profile for general productivity | Six productivity extensions | Retain cookies and site storage | Yes |
+| `work` | Default profile for general productivity | Seven productivity extensions | Retain cookies and site storage | Yes |
 | `strict` | Personal browsing and the existing browser state | All declared extensions | Clear cookies and site storage on shutdown, with no exceptions | Yes |
 | `compatibility` | Sites that reject stronger privacy behavior | Bitwarden and Chrome Mask | Clear cookies and site storage except for manually allowed sites | Yes |
 | `development` | Extension-free page testing | None | Clear cookies and site storage on shutdown, with no exceptions | No |
 
 All profiles retain LibreWolf's security controls. Every profile uses the
 shared search configuration. Only `strict` and `work` use the declared
-bookmarks and uBlock settings.
+bookmarks, uBlock settings, and redirects.
+
+## Redirects
+
+The Redirector extension sends these sites to alternative frontends in `work`
+and `strict`:
+
+| Site | Frontend | Destination |
+|---|---|---|
+| Reddit, except `/media` pages | Redlib | `r.naa.gg` |
+| YouTube and `youtu.be` links | Invidious | `invidious.nerdvpn.de` |
+| Imgur | Rimgo | `rimgo.privacyredirect.com` |
+| Genius | Dumb | `dumb.bloat.cat` |
+
+Both profiles share one rule list in
+`modules/programs/librewolf/librewolf.nix`. The rules apply only to page
+navigation, so embedded videos and images still load from the original site.
+
+Home Manager owns Redirector's stored settings. Each home activation replaces
+rules that the user changes in the extension.
+
+Volunteers run the frontends. An operator can see the visitor's IP address and
+the requested pages. If a frontend stops working, change its `redirectUrl`.
 
 ## Persistence exceptions
 
