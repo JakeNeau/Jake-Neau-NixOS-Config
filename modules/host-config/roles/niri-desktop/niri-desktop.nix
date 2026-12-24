@@ -62,7 +62,6 @@
         swaybg
         wl-clipboard
         wl-clip-persist
-        clipse
         fuzzel
         hyprlock
         udiskie

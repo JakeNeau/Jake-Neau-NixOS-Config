@@ -130,7 +130,6 @@ declaration, the rest are hand-written aspects.
   system](../explanation/claude-code-writing-system.md), [coding
   agents](../explanation/coding-agents.md).
 - `cli-tools/` — cross-platform command-line tools via home-manager.
-- `clipse/` — clipboard manager with a TUI history picker.
 - `davinci-resolve/` — professional video editor, with Rusticl OpenCL on
   AMD hosts.
 - `direnv/` — per-project environments with nix-direnv caching.

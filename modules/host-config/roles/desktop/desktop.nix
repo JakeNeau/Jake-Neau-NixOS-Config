@@ -82,7 +82,6 @@
         # Fails to build against Qt 6.12; see "Waiting on upstream" in TODO.md
         # audacity # Audio recording program
         bitwarden-desktop # Password manager for all devices
-        bluetui # A tui for managing bluetooth
         # (bottles.override {
         #   # A wine prefix manager
         #   removeWarningPopup = true;

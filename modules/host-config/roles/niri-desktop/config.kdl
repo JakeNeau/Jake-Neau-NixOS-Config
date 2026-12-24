@@ -381,7 +381,7 @@ binds {
     Mod+Q hotkey-overlay-title="Open a Terminal: ghostty" { spawn "ghostty"; }
     Mod+Space hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
     Mod+B hotkey-overlay-title="Open a Web Browser" { spawn "librewolf"; }
-    Mod+V hotkey-overlay-title="Open the Clipboard History" { spawn-sh "ghostty --class=ghostty.small-float -e clipse"; }
+    Mod+V hotkey-overlay-title="Open the Clipboard History" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
