@@ -1,4 +1,4 @@
-import type { AskUserDetails, AskUserParams } from "./core.ts";
+import { type AskUserDetails, type AskUserParams, savedOptions } from "./core.ts";
 
 export const ANSWER_MESSAGE_TYPE = "ask-user-answer";
 export const ENTRY_TYPE = "ask-user";
@@ -40,7 +40,7 @@ function detailsMarker(value: unknown): Marker | undefined {
   const details = value as Partial<AskUserDetails> | undefined;
   // A failed tool call has no status, so it leaves a pending question in place.
   if (typeof details?.status !== "string") return undefined;
-  return { status: details.status, question: { question: details.question!, options: details.options! } };
+  return { status: details.status, question: { question: details.question!, options: savedOptions(details.options!) } };
 }
 
 function legacyMarker(content: BranchMessage["content"]): Marker | undefined {

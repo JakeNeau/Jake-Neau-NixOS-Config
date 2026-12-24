@@ -2,7 +2,6 @@ import type {
   ExtensionAPI,
   ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
-import { Text } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 
 import {
@@ -24,6 +23,7 @@ import {
   unavailableResult,
 } from "./core.ts";
 import { runAskUserTui } from "./dialog.ts";
+import { renderAskUserCall, renderAskUserResult, renderReopenedAnswer } from "./transcript.ts";
 
 const REPLY_FIRST =
   "Reply to the user's clarifying question in visible text and end your turn. Pi reopens the pending question after your reply.";
@@ -31,9 +31,9 @@ const REPLY_FIRST =
 const AskUserOption = Type.Object(
   {
     label: Type.String({
-      description: "The answer label shown to the user",
+      description: "The answer label shown to the user. Aim for at most 100 characters.",
       minLength: 1,
-      maxLength: 120,
+      maxLength: 200,
     }),
     preview: Type.Optional(
       Type.String({
@@ -50,9 +50,10 @@ const AskUserOption = Type.Object(
 const AskUserParameters = Type.Object(
   {
     question: Type.String({
-      description: "The question shown to the user",
+      description:
+        "The question shown to the user. Aim for at most 400 characters, and put longer context in visible text before the call.",
       minLength: 1,
-      maxLength: 500,
+      maxLength: 1000,
     }),
     options: Type.Array(AskUserOption, {
       description: "Distinct answers the user can select",
@@ -93,13 +94,6 @@ function answerContent(details: AskUserDetails, { revised }: { revised: boolean 
     return `Clarifying question before answering ${question}: ${details.clarification}`;
   }
   return undefined;
-}
-
-// Uses the wording of the tool's own result text.
-function answerLine(details: AskUserDetails): string {
-  if (details.status === "clarification") return `User asked: ${details.clarification}`;
-  if (details.source === "free-form") return `User wrote: ${details.answer}`;
-  return `User selected option ${details.index}: ${details.answer}`;
 }
 
 export default function askUser(pi: ExtensionAPI) {
@@ -159,10 +153,17 @@ export default function askUser(pi: ExtensionAPI) {
       if (clarificationAwaitsReply(ctx.sessionManager.getBranch())) throw new Error(REPLY_FIRST);
       return ask(params as AskUserParams, ctx, signal);
     },
+
+    renderCall: renderAskUserCall,
+    renderResult: renderAskUserResult,
   });
 
-  pi.registerMessageRenderer<AskUserDetails>(ANSWER_MESSAGE_TYPE, (message, options) =>
-    new Text(answerLine(message.details!), options.outputPad, 0)
+  pi.registerMessageRenderer<AskUserDetails>(ANSWER_MESSAGE_TYPE, (message, options, theme) =>
+    renderReopenedAnswer(message.details!, options.outputPad, theme)
+  );
+  // Pi gives entry renderers no outputPad, so this uses its default of 1
+  pi.registerEntryRenderer<AskUserDetails>(ENTRY_TYPE, (entry, _options, theme) =>
+    renderReopenedAnswer(entry.data!, 1, theme)
   );
 
   pi.on("session_compact_failed", (event) => {

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { Value } from "typebox/value";
 
 import type { BranchEntry } from "../branch.ts";
 import { CLARIFICATION_CHOICE } from "../core.ts";
@@ -21,6 +22,7 @@ import {
 function load(branch: BranchEntry[], selections: string[] = [], inputs: string[] = []) {
   const handlers = new Map<string, (event: unknown, ctx: unknown) => unknown>();
   const renderers = new Map<string, (...args: any[]) => any>();
+  const entryRenderers = new Map<string, (...args: any[]) => any>();
   const tools: any[] = [];
   const sent: unknown[] = [];
   const dialogs: string[] = [];
@@ -31,6 +33,7 @@ function load(branch: BranchEntry[], selections: string[] = [], inputs: string[]
   const pi = {
     registerTool: (tool: unknown) => tools.push(tool),
     registerMessageRenderer: (type: string, renderer: (...args: any[]) => any) => renderers.set(type, renderer),
+    registerEntryRenderer: (type: string, renderer: (...args: any[]) => any) => entryRenderers.set(type, renderer),
     on: (event: string, handler: (event: unknown, ctx: unknown) => unknown) => handlers.set(event, handler),
     sendMessage: (message: unknown, options: unknown) => sent.push({ message, options }),
     sendUserMessage: (content: unknown) => sent.push({ sendUserMessage: content }),
@@ -66,6 +69,7 @@ function load(branch: BranchEntry[], selections: string[] = [], inputs: string[]
     tool: tools[0],
     ctx,
     renderer: renderers.get("ask-user-answer")!,
+    entryRenderer: entryRenderers.get("ask-user")!,
     sent,
     dialogs,
     editor,
@@ -250,7 +254,7 @@ test("asks a revised question after a visible reply to the clarification", async
   assert.deepEqual(result.content, [{ type: "text", text: "User selected option 2: SQLite" }]);
 });
 
-test("renders each kind of reopened answer as one line", () => {
+test("names the question above each kind of reopened answer", () => {
   const theme = { fg: (_color: string, text: string) => text };
   const { renderer } = load([]);
   const render = (details: unknown) =>
@@ -260,9 +264,9 @@ test("renders each kind of reopened answer as one line", () => {
   const freeForm = { ...question, answer: "MySQL", source: "free-form", status: "answered" };
 
   assert.deepEqual([answered, freeForm, clarification].map(render), [
-    [" User selected option 2: SQLite"],
-    [" User wrote: MySQL"],
-    [" User asked: Does it need concurrent writes?"],
+    [" Which database should this service use?", " User selected option 2: SQLite"],
+    [" Which database should this service use?", " User wrote: MySQL"],
+    [" Which database should this service use?", " User asked: Does it need concurrent writes?"],
   ]);
 });
 
@@ -370,4 +374,44 @@ test("records an unavailable reopen when there is no UI", async () => {
 
   assert.deepEqual(branch.at(-1), askUserEntry("entry-2", { ...question, answer: null, status: "unavailable" }));
   assert.deepEqual(pi.sent, []);
+});
+
+test("/tree to a result with string options reopens it with those labels", async () => {
+  const pi = load([toolResult("t1", { ...answered, options: ["PostgreSQL", "SQLite"] })], ["1. PostgreSQL"]);
+
+  await pi.tree("t1");
+
+  assert.deepEqual(pi.sent, [{
+    message: {
+      customType: "ask-user-answer",
+      content: 'Revised answer to the question "Which database should this service use?": PostgreSQL',
+      display: true,
+      details: { ...question, answer: "PostgreSQL", index: 1, source: "option", status: "answered" },
+    },
+    options: { triggerTurn: true },
+  }]);
+});
+
+test("the schema accepts the longest saved question and label, and rejects longer runaway text", () => {
+  const { parameters } = load([]).tool;
+  const call = (questionLength: number, labelLength: number) => ({
+    question: "q".repeat(questionLength),
+    options: [{ label: "l".repeat(labelLength) }, { label: "Other" }],
+  });
+
+  assert.ok(Value.Check(parameters, call(723, 163)));
+  assert.ok(!Value.Check(parameters, call(1001, 163)));
+  assert.ok(!Value.Check(parameters, call(723, 201)));
+});
+
+test("a cancelled reopen shows its question and that the user cancelled it", () => {
+  const theme = { fg: (_color: string, text: string) => text };
+  const entry = askUserEntry("e1", { ...question, answer: null, status: "cancelled" });
+
+  const rendered = load([]).entryRenderer(entry, { expanded: false }, theme).render(60);
+
+  assert.deepEqual(rendered.map((line: string) => line.trimEnd()), [
+    " Which database should this service use?",
+    " User cancelled the question.",
+  ]);
 });

@@ -7,6 +7,7 @@ import {
   type Focusable,
   Input,
   Key,
+  type KeybindingsManager,
   Markdown,
   matchesKey,
   ScrollView,
@@ -16,27 +17,34 @@ import {
   wrapTextWithAnsi,
 } from "@earendil-works/pi-tui";
 
+import { styleCodeSpans } from "./code-spans.ts";
 import { type AskUserParams, normalizeAskUserParams } from "./core.ts";
+import { dialogLayout, windowStart } from "./dialog-layout.ts";
 import {
   activePreview,
   createDialogState,
   type DialogAction,
   type DialogEvent,
+  type DialogMode,
   type DialogState,
   reduceDialogState,
 } from "./dialog-state.ts";
 
 const FREE_FORM_LABEL = "Type a free-form answer...";
 const CLARIFICATION_LABEL = "Ask a clarifying question...";
-const MAX_PREVIEW_LINES = 16;
+const PASTE_START = "\x1b[200~";
+const QUESTION_CUT = " … enlarge the terminal to read the full question";
+const MIN_PANEL_WIDTH = 8;
 
 export class AskUserDialog implements Focusable {
   private state: DialogState;
-  private readonly input = new Input();
+  private input = new Input();
   private readonly params: AskUserParams;
   private readonly tui: TUI;
   private readonly theme: Theme;
+  private readonly keybindings: KeybindingsManager;
   private readonly done: (event: DialogEvent) => void;
+  private readonly previews: Map<string, Markdown>;
   private _focused = false;
   private previewScrollable = false;
 
@@ -44,12 +52,19 @@ export class AskUserDialog implements Focusable {
     params: AskUserParams,
     tui: TUI,
     theme: Theme,
+    keybindings: KeybindingsManager,
     done: (event: DialogEvent) => void,
   ) {
     this.params = params;
     this.tui = tui;
     this.theme = theme;
+    this.keybindings = keybindings;
     this.done = done;
+    this.previews = new Map(
+      params.options.flatMap(({ preview }) =>
+        preview ? [[preview, new Markdown(preview, 0, 0, getMarkdownTheme())]] : []
+      ),
+    );
     this.state = createDialogState(params.options.length);
   }
 
@@ -64,12 +79,13 @@ export class AskUserDialog implements Focusable {
 
   handleInput(data: string): void {
     if (this.state.mode !== "menu") {
-      if (matchesKey(data, Key.enter)) {
+      if (this.keybindings.matches(data, "tui.select.confirm")) {
         this.apply({ type: "enter" });
-      } else if (matchesKey(data, Key.escape)) {
+      } else if (this.keybindings.matches(data, "tui.select.cancel")) {
         this.apply({ type: "escape" });
       } else {
-        this.input.handleInput(data);
+        // Input deletes pasted line breaks, which would join the words around them
+        this.input.handleInput(data.startsWith(PASTE_START) ? data.replace(/[\r\n]+/g, " ") : data);
         this.apply({ type: "input", value: this.input.getValue() });
       }
       return;
@@ -79,10 +95,10 @@ export class AskUserDialog implements Focusable {
       this.apply({ type: "scroll-preview", delta: 1 });
     } else if (this.previewScrollable && matchesKey(data, Key.ctrlAlt("k"))) {
       this.apply({ type: "scroll-preview", delta: -1 });
-    } else if (matchesKey(data, Key.up)) this.apply({ type: "up" });
-    else if (matchesKey(data, Key.down)) this.apply({ type: "down" });
-    else if (matchesKey(data, Key.enter)) this.apply({ type: "enter" });
-    else if (matchesKey(data, Key.escape)) this.apply({ type: "escape" });
+    } else if (this.keybindings.matches(data, "tui.select.up")) this.apply({ type: "up" });
+    else if (this.keybindings.matches(data, "tui.select.down")) this.apply({ type: "down" });
+    else if (this.keybindings.matches(data, "tui.select.confirm")) this.apply({ type: "enter" });
+    else if (this.keybindings.matches(data, "tui.select.cancel")) this.apply({ type: "escape" });
   }
 
   private apply(action: DialogAction): void {
@@ -95,7 +111,8 @@ export class AskUserDialog implements Focusable {
       this.previewScrollable = false;
     }
     if (previousMode === "menu" && this.state.mode !== "menu") {
-      this.input.setValue("");
+      // a reused Input would let undo restore text from the other row
+      this.input = new Input();
     }
     this.input.focused = this._focused && this.state.mode !== "menu";
 
@@ -105,105 +122,97 @@ export class AskUserDialog implements Focusable {
 
   render(width: number): string[] {
     const renderWidth = Math.max(1, width);
-    const lines: string[] = [this.theme.fg("accent", "─".repeat(renderWidth))];
-    this.previewScrollable = false;
+    const question = this.wrap(styleCodeSpans(this.params.question, this.theme, "text"), renderWidth);
+    const rows = this.menuRows(renderWidth);
+    const menu = rows.flat();
+    const layout = dialogLayout(this.tui.terminal.rows, {
+      question: question.length,
+      menu: menu.length,
+      help: this.helpLines("menu", renderWidth).length,
+      preview: this.longestPreview(renderWidth),
+    });
+    const { selectedIndex } = this.state;
+    const selected = { start: rows.slice(0, selectedIndex).flat().length, length: rows[selectedIndex]!.length };
+    const firstMenuLine = windowStart(selected, menu.length, layout.menu);
 
-    this.addWrapped(lines, this.params.question, renderWidth, " ");
-    lines.push("");
-
-    for (let index = 0; index < this.params.options.length; index++) {
-      this.addMenuRow(
-        lines,
-        `${index + 1}. ${this.params.options[index]!.label}`,
-        index === this.state.selectedIndex,
-        renderWidth,
-      );
-    }
-
-    this.addActionRow(lines, "free-form", FREE_FORM_LABEL, renderWidth);
-    this.addActionRow(lines, "clarification", CLARIFICATION_LABEL, renderWidth);
-
-    const preview = activePreview(this.params.options, this.state);
-    if (preview) {
-      lines.push("");
-      lines.push(...this.renderPreview(preview, renderWidth));
-    }
-
-    lines.push("");
-    const help = this.state.mode === "menu"
-      ? `↑↓ navigate • enter select • esc cancel${
-          this.previewScrollable ? " • ctrl+alt+j/k scroll preview" : ""
-        }`
-      : "enter submit • esc back";
-    this.addWrapped(lines, this.theme.fg("dim", help), renderWidth, " ");
-    lines.push(this.theme.fg("accent", "─".repeat(renderWidth)));
-    return lines.map((line) => truncateToWidth(line, renderWidth, ""));
+    const border = this.theme.fg("accent", "─".repeat(renderWidth));
+    const top = [
+      border,
+      ...question.slice(0, layout.question),
+      question.length > layout.question ? this.theme.fg("dim", QUESTION_CUT) : "",
+      ...menu.slice(firstMenuLine, firstMenuLine + layout.menu),
+      menu.length > layout.menu ? this.theme.fg("dim", `  (${selectedIndex + 1}/${rows.length})`) : "",
+      ...this.renderPreview(renderWidth, layout.preview),
+    ];
+    const bottom = [...this.helpLines(this.state.mode, renderWidth), border];
+    const filler = Array<string>(Math.max(0, layout.height - top.length - bottom.length)).fill("");
+    return [...top, ...filler, ...bottom].map((line) => truncateToWidth(line, renderWidth, ""));
   }
 
-  private addActionRow(
-    lines: string[],
-    mode: "free-form" | "clarification",
-    label: string,
-    width: number,
-  ): void {
-    const index = mode === "free-form" ? this.params.options.length : this.params.options.length + 1;
-    const selected = index === this.state.selectedIndex;
-
-    if (this.state.mode === mode) {
-      const innerWidth = Math.max(1, width - 2);
-      for (const inputLine of this.input.render(innerWidth)) {
-        this.addSelectedLine(lines, `  ${inputLine}`, width);
+  private menuRows(width: number): string[][] {
+    const labels = [
+      ...this.params.options.map(({ label }, index) => `${index + 1}. ${label}`),
+      FREE_FORM_LABEL,
+      CLARIFICATION_LABEL,
+    ];
+    return labels.map((label, index) => {
+      const selected = index === this.state.selectedIndex;
+      if (selected && this.state.mode !== "menu") {
+        return this.input.render(Math.max(1, width - 2)).map((line) => this.selectedLine(`  ${line}`, width));
       }
-      return;
-    }
-
-    this.addMenuRow(lines, label, selected, width);
+      return this.menuRow(label, selected, width);
+    });
   }
 
-  private addMenuRow(lines: string[], label: string, selected: boolean, width: number): void {
-    const prefix = selected ? "> " : "  ";
-    const contentWidth = Math.max(1, width - visibleWidth(prefix));
-    const wrapped = wrapTextWithAnsi(label, contentWidth);
-
-    for (let index = 0; index < wrapped.length; index++) {
-      const line = `${index === 0 ? prefix : "  "}${wrapped[index]}`;
-      if (selected) this.addSelectedLine(lines, line, width);
-      else lines.push(this.theme.fg("text", line));
-    }
+  private menuRow(label: string, selected: boolean, width: number): string[] {
+    const styled = styleCodeSpans(label, this.theme, selected ? "accent" : "text");
+    return wrapTextWithAnsi(styled, Math.max(1, width - 2)).map((line, index) =>
+      selected ? this.selectedLine(`${index === 0 ? "> " : "  "}${line}`, width) : `  ${line}`
+    );
   }
 
-  private addSelectedLine(lines: string[], line: string, width: number): void {
+  private selectedLine(line: string, width: number): string {
     const clipped = truncateToWidth(line, width, "");
     const padded = clipped + " ".repeat(Math.max(0, width - visibleWidth(clipped)));
-    lines.push(this.theme.bg("selectedBg", this.theme.fg("accent", padded)));
+    return this.theme.bg("selectedBg", this.theme.fg("accent", padded));
   }
 
-  private addWrapped(lines: string[], text: string, width: number, prefix: string): void {
-    const prefixWidth = visibleWidth(prefix);
-    const wrapped = wrapTextWithAnsi(text, Math.max(1, width - prefixWidth));
-    const continuation = " ".repeat(prefixWidth);
-    for (let index = 0; index < wrapped.length; index++) {
-      lines.push(`${index === 0 ? prefix : continuation}${wrapped[index]}`);
-    }
+  private helpLines(mode: DialogMode, width: number): string[] {
+    const confirm = this.keybindings.getKeys("tui.select.confirm").join("/");
+    const cancel = this.keybindings.getKeys("tui.select.cancel").join("/");
+    const help = mode === "menu"
+      ? `↑↓ navigate • ${confirm} select • ${cancel} cancel`
+      : `${confirm} submit • ${cancel} back`;
+    return this.wrap(this.theme.fg("dim", help), width);
   }
 
-  private renderPreview(preview: string, width: number): string[] {
-    if (width < 8) {
+  private wrap(text: string, width: number): string[] {
+    return wrapTextWithAnsi(text, Math.max(1, width - 1)).map((line) => ` ${line}`);
+  }
+
+  private longestPreview(width: number): number {
+    if (width < MIN_PANEL_WIDTH) return 0;
+    return Math.max(0, ...[...this.previews.values()].map((preview) => preview.render(width - 4).length));
+  }
+
+  private renderPreview(width: number, height: number): string[] {
+    const markdown = this.previews.get(activePreview(this.params.options, this.state) ?? "");
+    if (!markdown || height === 0) {
+      this.previewScrollable = false;
       this.state = { ...this.state, previewOffset: 0 };
-      return [this.theme.fg("borderMuted", truncateToWidth("Preview", width, ""))];
+      return [];
     }
 
     const contentWidth = width - 4;
-    const markdown = new Markdown(preview, 0, 0, getMarkdownTheme());
     const fullWidthLines = markdown.render(contentWidth);
-    this.previewScrollable = fullWidthLines.length > MAX_PREVIEW_LINES;
+    this.previewScrollable = fullWidthLines.length > height;
 
     const viewport = new ScrollView(markdown, {
       scrollbar: this.previewScrollable ? "always" : "hidden",
       scrollbarTrackStyle: (text) => this.theme.fg("borderMuted", text),
       scrollbarThumbStyle: (text) => this.theme.fg("accent", text),
     });
-    const viewportHeight = Math.min(MAX_PREVIEW_LINES, fullWidthLines.length);
+    const viewportHeight = Math.min(height, fullWidthLines.length);
     const layoutWidth = this.previewScrollable ? contentWidth - 1 : contentWidth;
     const contentHeight = markdown.render(layoutWidth).length;
     viewport.updateLayout(contentHeight, viewportHeight, () => {});
@@ -216,10 +225,8 @@ export class AskUserDialog implements Focusable {
       ? this.paintScrollbar(visible, contentWidth, contentHeight, viewport)
       : visible;
 
-    const title = " Preview ";
-    const top = `┌─${title}${"─".repeat(Math.max(0, width - visibleWidth(title) - 3))}┐`;
-    const bottom = `└${"─".repeat(width - 2)}┘`;
-    const lines = [this.theme.fg("borderMuted", top)];
+    const hint = this.previewScrollable ? " ctrl+alt+j/k scroll preview " : "";
+    const lines = [this.panelBorder("┌", " Preview ", "┐", width)];
 
     for (const renderedLine of content) {
       const clipped = truncateToWidth(renderedLine, contentWidth, "");
@@ -231,8 +238,14 @@ export class AskUserDialog implements Focusable {
           + this.theme.fg("borderMuted", " │"),
       );
     }
-    lines.push(this.theme.fg("borderMuted", bottom));
+    lines.push(this.panelBorder("└", hint, "┘", width));
     return lines;
+  }
+
+  private panelBorder(left: string, title: string, right: string, width: number): string {
+    const clipped = truncateToWidth(title, width - 3, "");
+    const line = "─".repeat(width - 3 - visibleWidth(clipped));
+    return this.theme.fg("borderMuted", `${left}─${clipped}${line}${right}`);
   }
 
   private paintScrollbar(
@@ -264,6 +277,7 @@ export class AskUserDialog implements Focusable {
 
   invalidate(): void {
     this.input.invalidate();
+    for (const preview of this.previews.values()) preview.invalidate();
   }
 }
 
@@ -274,15 +288,17 @@ export async function runAskUserTui(
 ): Promise<DialogEvent> {
   if (signal?.aborted) return { type: "cancelled" };
 
+  const normalized = normalizeAskUserParams(params);
+  const message = normalized.question.trim().split("\n", 1)[0]!;
   let finish: ((event: DialogEvent) => void) | undefined;
   const abort = () => finish?.({ type: "cancelled" });
   signal?.addEventListener("abort", abort, { once: true });
 
   try {
-    return await ctx.ui.custom<DialogEvent>((tui, theme, _keybindings, done) => {
+    return await ctx.ui.custom<DialogEvent>((tui, theme, keybindings, done) => {
       finish = done;
-      return new AskUserDialog(normalizeAskUserParams(params), tui, theme, done);
-    });
+      return new AskUserDialog(normalized, tui, theme, keybindings, done);
+    }, { blocked: { kind: "question", message } });
   } finally {
     signal?.removeEventListener("abort", abort);
   }

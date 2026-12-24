@@ -49,7 +49,9 @@ a line count. `Alt+O` (`app.tools.expand`) expands every tool row. An expanded
 Each `codemode` script starts with a `// @reasoning: <goal>` line, and the row
 shows that goal. After the script finishes, a nested model call writes a
 one-sentence summary of its output for the row. The main model never sees that
-summary. MCP tools and tools from other extensions keep Pi's default rendering.
+summary. The extension leaves the rows of MCP tools and of other extensions
+unchanged. [Selectable questions](#selectable-questions) describes the
+`ask_user` row.
 
 A Home Manager activation merges these values into
 `~/.pi/agent/pi-tidy-tools.json`:
@@ -88,33 +90,67 @@ tool when progress requires one user decision from a short list. Pi pauses the
 tool call and shows a selection dialog instead of requiring a typed reply.
 
 Each call contains one question and between 2 and 12 distinct preset options.
-The question may contain up to 500 characters. Each option contains a label of
-up to 120 characters and an optional Markdown preview of up to 4,000
-characters. The tool returns the selected label with its one-based index. The
-tool runs sequentially, so parallel tool calls cannot open concurrent dialogs.
+The question may contain up to 1,000 characters. Each option contains a label
+of up to 200 characters and an optional Markdown preview of up to 4,000
+characters. The schema descriptions ask the agent for at most 400 characters in
+a question and 100 in a label. A small overrun of these targets therefore does
+not fail the call.
+
+The tool returns the selected label with its one-based index. The tool runs
+sequentially, so parallel tool calls cannot open concurrent dialogs.
 
 The agent must omit previews by default. It may add a preview when code,
 commands, configuration, or another concrete example materially helps the user
 compare options. It must not use a preview to repeat the label, add generic
 explanation, or restate the question.
 
+The dialog styles backtick code spans in the question and the labels. All other
+Markdown in them stays literal.
+
 The TUI shows the highlighted option's preview in a bordered Markdown panel.
-The panel has a 16-line content viewport. When the rendered preview overflows,
-a right-edge scrollbar shows the current position. `Ctrl+Alt+J` scrolls down by
-one line, and `Ctrl+Alt+K` scrolls up by one line. Holding either key repeats the
-movement. Changing the highlighted option resets the preview to its first line.
+The panel shows at most 16 lines, and a short terminal shows fewer. When the
+rendered preview overflows, a right-edge scrollbar shows the current position.
+The panel's bottom border then names the scroll keys. `Ctrl+Alt+J` scrolls down
+by one line, and `Ctrl+Alt+K` scrolls up by one line. Holding either key repeats
+the movement. Changing the highlighted option resets the preview to its first
+line.
 
-Arrow keys remain dedicated to option selection. The help row shows the preview
-controls only while the selected preview overflows.
+The dialog fits the terminal and follows a resize. It leaves six rows to Pi and
+keeps one height while the selection moves. A shorter preview, or none,
+therefore leaves blank rows. When space runs out, the preview shrinks first,
+then the menu, then the question:
 
-The extension does not support physical mouse-pointer hover because Pi's
-extension TUI API does not expose mouse events.
+- A preview without room does not show, and the dialog does not say so.
+- A long menu scrolls with the selection and shows its position, such as
+  `(3/14)`. The count includes the two action rows.
+- A question that does not fit ends with the notice
+  `… enlarge the terminal to read the full question`.
+
+The dialog follows Pi's `tui.select.up`, `tui.select.down`,
+`tui.select.confirm`, and `tui.select.cancel` keybindings. The cancel keys are
+Escape and `Ctrl+C` by default. They leave an input row first and cancel the
+question from the menu. The help row names the configured confirm and cancel
+keys.
+
+Pi exposes mouse events to extensions in fullscreen mode. This extension does
+not use them.
 
 The dialog always includes actions for a free-form answer and a clarifying
 question. Selecting either action turns that row into a one-line input. The
-question and every other option remain visible while the user types. Escape or
-an empty submission restores the action label. A nonempty free-form answer
+question and the other options remain visible while the user types, as far as
+they fit the terminal. A pasted line break becomes a space. A cancel key or an
+empty submission restores the action label. A nonempty free-form answer
 completes the tool call.
+
+While the dialog waits, Pi reports itself to the terminal as blocked. The status
+message is the first line of the question.
+
+The `ask_user` row in the transcript shows the question while its arguments
+stream, and only the title while the dialog is open. The finished row shows the
+question, the numbered labels, and the outcome. A `>` marks the selected option.
+`Alt+O` adds the previews. The outcome of a clarification contains only the
+user's words, not the instructions that the model receives. A failed call shows
+the question and the error, and `Alt+O` adds the arguments that Pi repeats.
 
 A clarifying question leaves the original decision pending. The agent must
 reply to the clarification in visible text first. After Pi settles, the
@@ -129,12 +165,17 @@ agent may call `ask_user` with a revised question.
 
 The extension sends the reopened dialog's answer as an `ask-user-answer`
 custom message. The model reads it as user text, but it never enters the
-editor's up-arrow history. The transcript renders it as one line, padded by the
-user's `outputPad` setting:
+editor's up-arrow history. The transcript shows the dimmed question above the
+outcome, padded by the user's `outputPad` setting. The outcome is one of these:
 
 - `User selected option <n>: <label>` for a preset option
 - `User wrote: <text>` for a free-form answer
 - `User asked: <clarification>` for another clarification
+
+A cancelled reopen shows its question and `User cancelled the question.` The
+same text appears when the extension drops a question after an answer run that
+ended early. The padding of this row is always one column, because Pi does not
+pass `outputPad` to its renderer.
 
 A revised answer from `/tree` reaches the model as text that starts with
 `Revised answer to the question`. The model then knows that the answer
@@ -160,8 +201,10 @@ Navigation therefore changes the pending question.
 
 In `/tree`, Pi hides an assistant message that holds only tool calls. The
 question itself is therefore not a row. Each `ask_user` call appears as its
-result row, such as `User selected option 2: SQLite`. After `/tree`, when Pi is
-idle, the extension opens the dialog right away in two cases:
+result row. That row shows the start of the call's arguments, such as
+`[ask_user: {"question":"Which database should the p...]`, and not the outcome.
+After `/tree`, when Pi is idle, the extension opens the dialog right away in two
+cases:
 
 - The question is pending. The extension sends the answer as for any reopen.
 - The selected row is an `ask_user` result. The extension sends the answer as

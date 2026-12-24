@@ -60,6 +60,11 @@ export function normalizeAskUserParams<T>(params: T): T {
   } as T;
 }
 
+// Sessions saved before previews existed store each option as its label.
+export function savedOptions(options: Array<AskUserOption | string>): AskUserOption[] {
+  return options.map((option) => (typeof option === "string" ? { label: option } : option));
+}
+
 export function resultForDialogEvent(
   params: AskUserParams,
   event: DialogEvent,

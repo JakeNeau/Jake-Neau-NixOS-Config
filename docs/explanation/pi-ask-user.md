@@ -13,7 +13,7 @@ These behaviors stay fixed:
 - The reopen after Pi settles. `agent_settled` stays the reopen event after a
   run, because Pi fires it after retries, compaction, queued work, and
   continuations. `/tree` starts no run, so it has its own reopen.
-- Escape inside an input row returns to the option menu.
+- The cancel key inside an input row returns to the option menu.
 
 The extension adopts a robustness pattern only when it prevents a failure that
 can happen in this code today.
@@ -56,8 +56,10 @@ either. The tool call has already ended when Pi settles, so a tool result would
 need another call from the model. That call would replace the automatic reopen.
 
 Pi's default rendering of a custom message is a box with a bold
-`[ask-user-answer]` label. A message renderer replaces it with one line in the
-wording of the tool's own result.
+`[ask-user-answer]` label. A message renderer replaces it with the question and
+the outcome, in the wording of the tool's own result. The agent's reply to the
+clarification separates the original question from this answer. An outcome alone
+would not say which question the user answered.
 
 ## Why the pending question comes from the branch
 
@@ -141,6 +143,19 @@ custom entry also becomes the leaf when the user presses Escape on a reopen.
 The `/tune` command returns to that leaf. A reopen from that entry would show a
 question that the user just dismissed.
 
+## Why the tool row has its own renderer
+
+Pi's default row shows the first 100 characters of the arguments and the result
+text. That row hid the options in all 521 saved calls and cut the question in
+192 of them. After a clarification, it also showed the instructions to the
+model. The renderers read `details` instead, so the text that the model receives
+stays the same.
+
+The result row carries the question, not the call row. The open dialog already
+shows the question, and an HTML export draws the call row as if the dialog were
+still open. The export would therefore omit a question that only the call row
+shows.
+
 ## Why the agent must reply in visible text
 
 The old clarification result told the model to `Answer the question`. A model
@@ -178,6 +193,40 @@ also writes no transcript entry, so the branch rule could not see its
 clarification. Pi's extension guide recommends `model-only` for tools that ask
 the user.
 
+## Why the dialog has one height
+
+Pi shows only part of a dialog that is taller than the terminal. Fullscreen mode
+hides the bottom rows, and regular mode hides the top rows. A dialog that
+ignores the terminal height can therefore lose its question, its help row, or
+the selected option. The dialog computes its height from the terminal and leaves
+six rows to Pi's own transcript, widget, and footer rows.
+
+A dialog that changed its height with the selection would move the options on
+the screen at each key press. The height therefore reserves room for the longest
+preview of any option. The cost is blank rows below the menu when the selected
+option has a shorter preview or none.
+
+The preview shrinks first, because it is optional context that the user can
+scroll. The menu shrinks next, because it scrolls with the selection. The
+question shrinks last, because the user cannot answer without it.
+
+The question itself does not scroll. Of the 521 saved questions, only one did
+not fit an 80x24 terminal, and none was cut at 100x30. Scroll keys for that case
+would add state and a second scroll target. A notice asks the user to enlarge
+the terminal instead.
+
+The dialog is not an overlay. A focused overlay takes the page keys and the
+mouse wheel from the transcript, and it covers the agent's explanation. The
+user may need that explanation to choose.
+
+## Why questions are not rendered as Markdown
+
+Pi's `Markdown` component treats file names and globs as formatting. It turns
+`__init__.py` into `init.py`, so the user would approve a name that the agent
+did not write. The dialog and the transcript therefore style only backtick code
+spans and keep every other character. The code style is bold, because Pi's
+built-in themes give code and the selected option the same color.
+
 ## Why the extension normalizes line terminators
 
 pi-tui breaks a line at every line terminator, including a bare carriage
@@ -190,8 +239,6 @@ validation, so the duplicate-label check sees the normalized labels. It keeps
 
 rpiv-ask-user-question carries several patterns that this extension leaves out:
 
-- **Custom tool-row renderers.** Pi's default tool rendering already shows the
-  outcome text, for example `User selected option 2: SQLite`.
 - **Removing the tool when no UI exists.** In print and JSON modes, the model
   spends one call to learn that it must ask in normal text. That cost does not
   justify a new hook.
