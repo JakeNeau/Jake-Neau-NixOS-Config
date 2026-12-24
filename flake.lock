@@ -868,11 +868,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1798152651,
-        "narHash": "sha256-Pc8PV5/e1keWnbkAMd9W8mT9qH/Y1ShV3OpSUsWcONc=",
+        "lastModified": 1798155019,
+        "narHash": "sha256-vi1NOrlvMEte+qQIM2T0bPH484WhHwrYJqT/NSgRiww=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "295c5156925e8fa18f29baca3be7f250ee6471b3",
+        "rev": "b80cf38835b6240d64f44d0f05b192a637d308c2",
         "type": "github"
       },
       "original": {

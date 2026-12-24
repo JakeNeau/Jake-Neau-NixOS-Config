@@ -383,10 +383,20 @@ binds {
     Mod+B hotkey-overlay-title="Open a Web Browser" { spawn "librewolf"; }
     Mod+V hotkey-overlay-title="Open the Clipboard History" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
 
-    // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
-    // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
-    // For example, this is a standard bind to toggle the screen reader (orca).
-    Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
+    // Noctalia panels: Mod+Alt+<letter> opens a panel or Control Center tab,
+    // and adding Shift toggles the feature itself.
+    Mod+Alt+A hotkey-overlay-title="Open the Control Center" { spawn "noctalia" "msg" "panel-toggle" "control-center"; }
+    Mod+Alt+N hotkey-overlay-title="Open Notifications" { spawn "noctalia" "msg" "panel-toggle" "control-center" "notifications"; }
+    Mod+Alt+V hotkey-overlay-title="Open the Clipboard History" { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
+    Mod+Alt+W hotkey-overlay-title="Open Wi-Fi Settings" { spawn "noctalia" "msg" "panel-toggle" "control-center" "network"; }
+    Mod+Alt+B hotkey-overlay-title="Open Bluetooth Settings" { spawn "noctalia" "msg" "panel-toggle" "control-center" "bluetooth"; }
+    Mod+Alt+S hotkey-overlay-title="Open Sound Settings" { spawn "noctalia" "msg" "panel-toggle" "control-center" "audio"; }
+    Mod+Alt+M hotkey-overlay-title="Open Brightness Settings" { spawn "noctalia" "msg" "panel-toggle" "control-center" "monitor"; }
+    Mod+Alt+P hotkey-overlay-title="Open Power Settings" { spawn "noctalia" "msg" "panel-toggle" "control-center" "power"; }
+    Mod+Alt+C hotkey-overlay-title="Open the Calendar" { spawn "noctalia" "msg" "panel-toggle" "control-center" "calendar"; }
+    Mod+Alt+Shift+W hotkey-overlay-title="Toggle Wi-Fi" { spawn "noctalia" "msg" "wifi-toggle"; }
+    Mod+Alt+Shift+B hotkey-overlay-title="Toggle Bluetooth" { spawn "noctalia" "msg" "bluetooth-toggle"; }
+    Mod+Alt+Shift+N hotkey-overlay-title="Toggle Do Not Disturb" { spawn "noctalia" "msg" "notification-dnd-toggle"; }
 
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
