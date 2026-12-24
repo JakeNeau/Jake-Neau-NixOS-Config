@@ -10,6 +10,7 @@
   # pi is the coding agent on every personal machine (the work user keeps
   # claude-code — see modules/users/jake.neau).
   flake.users.jakeneau.programs = [
+    "paseo"
     "pi"
     "secrets-management"
   ];

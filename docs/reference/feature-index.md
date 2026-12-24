@@ -193,6 +193,11 @@ declaration, the rest are hand-written aspects.
 - `onedrive/`: macOS OneDrive app installed through a Homebrew cask.
 - `openpencil/` — local open-source UI design editor plus its MCP servers. Every host receives it through `globalPrograms`.
 - `papirus-icon-theme/` — fallback icon set.
+- `paseo/`: app for running coding agents, requested by both users. It installs
+  the desktop app and the `paseo` CLI from nixpkgs. A daemon starts at login,
+  through a systemd user service on Linux and a launchd agent on macOS. Paseo
+  owns its mutable state in `~/.paseo`. See [coding
+  agents](../explanation/coding-agents.md#paseo-one-app-over-either-agent).
 - `pavucontrol/` — sound settings GUI.
 - `pi/` — `jakeneau`'s coding agent, with declarative web research, native
   browser access, and a bounded OpenPencil MCP bridge. Its `config/skills/`
@@ -247,7 +252,7 @@ declaration, the rest are hand-written aspects.
 Each holds the user's `flake.users` declaration (where one exists), the
 factory instantiation, and per-user config.
 
-- `jake.neau/` — Jake's work user; cedar only; claude-code and
+- `jake.neau/` — Jake's work user; cedar only; claude-code, paseo, and
   secrets-management via `programs`, kubernetes via `hosts.cedar.programs`.
 - `jakeneau/` — Jake's personal user; the NixOS machines and the personal
-  MacBook; pi and secrets-management via `programs`.
+  MacBook; paseo, pi, and secrets-management via `programs`.

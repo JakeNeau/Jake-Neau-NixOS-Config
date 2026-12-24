@@ -9,6 +9,7 @@
   # see modules/users/jakeneau).
   flake.users."jake.neau".programs = [
     "claude-code"
+    "paseo"
     "secrets-management"
   ];
 

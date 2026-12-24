@@ -73,6 +73,34 @@ The upstream agent now has the focused capabilities needed for evidence-backed
 research and progressively disclosed guidance; broader configuration can still
 be added incrementally when earned.
 
+## Paseo: one app over either agent
+
+Both users also request `paseo`. Its daemon runs coding agents and serves the
+desktop app and the `paseo` CLI.
+
+The module names no agent. Paseo supports Pi and Claude Code itself, and its
+daemon launches the `pi` or `claude` that it finds on its PATH. Each home
+therefore gets its own agent, with that agent's existing login and
+configuration. A user who changes agents does not change the Paseo module.
+
+The daemon runs as a login service instead of as a child of the desktop app.
+The app stops a daemon that it started when the user quits, and that stop
+interrupts running agents. The app reuses a daemon that already runs, so agents
+continue after the window closes.
+
+The PATH is the one input that the module must supply, and each platform
+supplies it differently:
+
+- On Linux, the service starts after `graphical-session.target`. The niri
+  session imports the login shell's PATH into the user manager before that
+  point.
+- On macOS, launchd passes no login shell PATH, so the module sets it.
+
+The module does not manage `~/.paseo/config.json`, because the app and the CLI
+write to it. A new Paseo home listens on `127.0.0.1:6767` with the relay
+disabled. Remote access is therefore a choice that the user makes on each
+machine.
+
 ## Editor integration
 
 Which in-editor AI plugin a home gets follows the same no-host-conditionals
