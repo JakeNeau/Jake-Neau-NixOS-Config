@@ -80,6 +80,11 @@ adds `semver` from the `npm/node-semver` repository. `semver` is the only
 runtime dependency. Both inputs track their default branch. The package contains
 no copies of Pi's host libraries.
 
+The extension replaces Pi's own `bash` tool. Upstream creates the replacement
+without Pi's `shellPath`, so agent commands would run in Bash. A local patch
+passes the `shellPath` value from `~/.pi/agent/settings.json`. The `pi-fish-shell`
+check runs a Fish command through the patched tool.
+
 Sessions recorded before this extension can contain `minimal-transcript-diff`
 entries. Pi no longer renders them.
 
@@ -396,8 +401,8 @@ with Pi. Each build reads its version from the extension's `package.json`.
 `pi-usage-limits` is the exception. It exists only as an npm tarball, and the
 tarball URL names version `0.1.4`. A new release requires a URL change.
 
-An upstream `pi-usage-bar` or `pi-usage-limits` change can stop a local patch
-from applying. The home build then fails.
+An upstream `pi-usage-bar`, `pi-usage-limits`, or `pi-tidy-tools` change can stop
+a local patch from applying. The home build then fails.
 
 ## Web extensions
 
@@ -862,8 +867,12 @@ Each activation that edits Pi JSON refuses malformed JSON and symbolic links
 instead of replacing them. This rule covers the shell, compaction, Claude
 Bridge, usage-bar threshold, tidy-tools, and hide-thinking activations. Do not
 save `/settings`, `/usage`, or `/tidy` changes during home activation because
-Pi and Home Manager do not share a lock. A trusted project's `.pi/settings.json` can
-override the global shell path.
+Pi and Home Manager do not share a lock.
+
+A trusted project's `.pi/settings.json` can override the global shell path for
+user `!` commands. The agent's `bash` tool ignores that override. The patched
+extension reads only the global value because it loads before it can check
+project trust.
 
 The managed path names the Fish package selected by Home Manager. Pi starts
 Fish non-interactively, so normal shell initialization and autoloaded functions

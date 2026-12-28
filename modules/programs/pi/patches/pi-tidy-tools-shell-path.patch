@@ -1,0 +1,24 @@
+--- a/index.ts
++++ b/index.ts
+@@ -47,6 +47,7 @@
+   createGrepTool,
+   createLsTool,
+   createReadTool,
++  SettingsManager,
+ } from "@earendil-works/pi-coding-agent";
+ import { Container } from "@earendil-works/pi-tui";
+ import {
+@@ -600,7 +601,12 @@
+       read: createReadTool(cwd) as SourceToolDefinition,
+       write: createDiffingWriteTool(cwd) as SourceToolDefinition,
+       edit: createEditTool(cwd) as SourceToolDefinition,
+-      bash: createBashTool(cwd) as SourceToolDefinition,
++      bash: createBashTool(cwd, {
++        // Project trust is unknown at load, and an untrusted project must not choose the shell.
++        shellPath: SettingsManager.create(cwd, undefined, {
++          projectTrusted: false,
++        }).getShellPath(),
++      }) as SourceToolDefinition,
+       grep: createGrepTool(cwd) as SourceToolDefinition,
+       find: createFindTool(cwd) as SourceToolDefinition,
+       ls: createLsTool(cwd) as SourceToolDefinition,

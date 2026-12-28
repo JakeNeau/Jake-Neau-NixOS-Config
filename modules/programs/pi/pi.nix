@@ -377,6 +377,36 @@ let
             process.wait(timeout=5)
         PY
 
+        # tidy-tools replaces Pi's own bash tool, so the RPC probe above does not cover it.
+        cat > tidy-shell-probe.ts <<'EOF'
+        import { writeFileSync } from "node:fs";
+        import tidyTools from "${mkPiTidyTools pkgs}/lib/node_modules/@mobrienv/pi-tidy-tools/index.ts";
+
+        export default async function (pi) {
+          const tools = new Map();
+          const registerTool = (tool) => tools.set(tool.name, tool);
+          await tidyTools(
+            new Proxy(pi, {
+              get: (target, key) => (key === "registerTool" ? registerTool : target[key]),
+            }),
+          );
+          pi.on("session_start", async (_event, ctx) => {
+            const result = await tools.get("bash").execute(
+              "probe",
+              { command: "set value fish-ok; echo $value", reasoning: "probe the shell" },
+              undefined,
+              undefined,
+              ctx,
+            );
+            writeFileSync("tidy-shell.txt", result.content[0].text);
+          });
+        }
+        EOF
+        printf '{"type":"get_state"}\n' \
+          | pi --mode rpc --no-session --offline --no-extensions \
+            --extension ./tidy-shell-probe.ts
+        test "$(cat tidy-shell.txt)" = fish-ok
+
         touch "$out"
       '';
   mkPiWorkflowCheck =
@@ -620,6 +650,7 @@ let
       mkdir -p "$root"
       cp -R ${source}/. "$root"
       chmod -R u+w "$root"
+      patch -d "$root" -p1 < ${./patches/pi-tidy-tools-shell-path.patch}
       node ${inputs.pi-tidy-tools}/scripts/bundle-core.mjs "$root"
       mkdir -p "$root/node_modules"
       cp -R ${inputs.pi-tidy-tools-semver} "$root/node_modules/semver"
