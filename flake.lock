@@ -476,11 +476,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798560109,
-        "narHash": "sha256-ne9AGKDSeXO0wPx9gVxiqzxYqrwkGW2SnZK8N5KFZOU=",
+        "lastModified": 1798573129,
+        "narHash": "sha256-+akzL40jdH0rJhOE1eeWabsnyaHXvb7yHxktn0v2xb4=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "0b8ed64e63c69c08426845e583ea89c4f117bb5f",
+        "rev": "20766afc95ef131102f8711d0f8f3b36afcb716d",
         "type": "github"
       },
       "original": {
@@ -558,11 +558,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1798526466,
-        "narHash": "sha256-lQQpjU4GsiFj+jsCiTn3hmOQe3ViYuB/1702+7zBO0g=",
+        "lastModified": 1798580042,
+        "narHash": "sha256-rhwb+1Pg66e9mwq5Tif8jg+AFfj3B5CHPNWGaPVdeUw=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "22ff4c1823e70eab4fa84be7f6c0ad61d11d38ee",
+        "rev": "cbd339b987dfe005cc385a7d38a4d002b4a95433",
         "type": "github"
       },
       "original": {
@@ -872,11 +872,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1798564500,
-        "narHash": "sha256-onu2cgLSo62Jm/69whCg9CVpTkW5OVrmuERx+u/7Ltk=",
+        "lastModified": 1798585217,
+        "narHash": "sha256-z24PmdxGOLEiGT/9nzjJLNK/y3LlI6Dbd/7Hv+828gI=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "7df63b50d6f2c39f306029bd05a947bb3af83b8a",
+        "rev": "0195658709d432a91210732626017106d8973a6c",
         "type": "github"
       },
       "original": {
@@ -962,6 +962,22 @@
         "type": "github"
       }
     },
+    "paseo-doc-viewer": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798033278,
+        "narHash": "sha256-jG5EyHRufoxW4knkEhekp9pmVDpeiLQmcfLDRP+rBlI=",
+        "owner": "nkwib",
+        "repo": "paseo-doc-viewer",
+        "rev": "ef535f7ec6d5ec4921eb85706462223cf5ffb36e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nkwib",
+        "repo": "paseo-doc-viewer",
+        "type": "github"
+      }
+    },
     "paseo-genui": {
       "flake": false,
       "locked": {
@@ -994,6 +1010,22 @@
         "type": "github"
       }
     },
+    "paseo-needs-you": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794307584,
+        "narHash": "sha256-3QWMfnvOA0LgKo5hbmUrlbdYnxsNIVLOTpXRZWTFhwY=",
+        "owner": "multiplehats",
+        "repo": "paseo-needs-you",
+        "rev": "33ff106fd49aa721dbc5a414bba8e9ca198e1c00",
+        "type": "github"
+      },
+      "original": {
+        "owner": "multiplehats",
+        "repo": "paseo-needs-you",
+        "type": "github"
+      }
+    },
     "paseo-noctalia-sync": {
       "flake": false,
       "locked": {
@@ -1010,14 +1042,30 @@
         "type": "github"
       }
     },
+    "paseo-project-tree": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798182217,
+        "narHash": "sha256-5BlmtUd9a69rFN4ZpomQ2nGTj0V0a7zbjeKa4MTqe/E=",
+        "owner": "Shangshui0302",
+        "repo": "paseo-project-tree",
+        "rev": "e651e0e95d779e78375991486c2fce01a85b0241",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Shangshui0302",
+        "repo": "paseo-project-tree",
+        "type": "github"
+      }
+    },
     "pi-agent-browser-native": {
       "flake": false,
       "locked": {
-        "lastModified": 1798563224,
-        "narHash": "sha256-bzCJEzv/L58F9X9nHwBmhmh29bGkLIJg7p3/He+9yMM=",
+        "lastModified": 1798581815,
+        "narHash": "sha256-xrOc0gQs3PR2LFAoJDymxNY049sv9rTRNf1MzuJdF8E=",
         "owner": "fitchmultz",
         "repo": "pi-agent-browser-native",
-        "rev": "fb5103fc00d532283bb25f0ed41f1da50a10f3db",
+        "rev": "f27f6e5d004ccbf4fb655a5a1b5c98e4a6549660",
         "type": "github"
       },
       "original": {
@@ -1077,11 +1125,11 @@
     "pi-subagents": {
       "flake": false,
       "locked": {
-        "lastModified": 1797819319,
-        "narHash": "sha256-1h+xevETS0Y8nYGtQIysZRs3AtcZd6a5YTZURcTMuLo=",
+        "lastModified": 1798567603,
+        "narHash": "sha256-NHeZTWPHa/Hw3ogS+dO4j4BKQug1+QvQ7ocap95RO/c=",
         "owner": "nicobailon",
         "repo": "pi-subagents",
-        "rev": "5d9cde8aec8f0ab44a4716f9b0ee2d4c9af2ffb0",
+        "rev": "1158d507b77b9ed3de182b60301ad7754728fa40",
         "type": "github"
       },
       "original": {
@@ -1227,9 +1275,12 @@
         "nvf": "nvf",
         "open-claude-in-chrome": "open-claude-in-chrome",
         "paseo-agent-env": "paseo-agent-env",
+        "paseo-doc-viewer": "paseo-doc-viewer",
         "paseo-genui": "paseo-genui",
         "paseo-jj-companion": "paseo-jj-companion",
+        "paseo-needs-you": "paseo-needs-you",
         "paseo-noctalia-sync": "paseo-noctalia-sync",
+        "paseo-project-tree": "paseo-project-tree",
         "pi-agent-browser-native": "pi-agent-browser-native",
         "pi-anthropic-auth": "pi-anthropic-auth",
         "pi-btw": "pi-btw",

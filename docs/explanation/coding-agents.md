@@ -110,9 +110,13 @@ Only `jakeneau` does.
 | Plugin | Purpose | Platforms |
 |---|---|---|
 | Agent environment | Loads a project's direnv environment into its agents. The project needs `.paseo/plugins/paseo-agent-env/config.json`. | all |
+| Document Viewer | Opens PDF, Office, and data files, and sends review notes to an agent. | all |
 | Generative UI | Lets agents draw charts, diagrams, and forms in the chat. | all |
 | jj Companion | Adds jj history, diff review, and workspaces. | all |
+| Needs You | Lists the agents that wait for an answer. | all |
 | Noctalia Sync | Gives Paseo a theme that follows Noctalia's colors. | Linux |
+| Plan Trees | Plans a task as linked What and How trees. This repository owns it. See [Plan with trees](../how-to/plan-with-trees.md). | all |
+| Project Tree | Nests projects in the sidebar. The user selects it under Settings > Sidebar. | all |
 
 To add a plugin, add its repository as an input and list that input in
 `pluginSources` in `modules/programs/paseo/plugins.nix`. The design has these
@@ -130,8 +134,9 @@ consequences:
   agents. The activation loads each changed plugin into the running daemon.
 - **Nix bundles each plugin.** Paseo compiles plugins when it loads them, and its
   compiler rescans `/nix/store` for every import. Unbundled plugins took minutes
-  to load. The bundle takes its libraries from the Paseo package, so no plugin
-  needs a dependency hash.
+  to load. A plugin with runtime dependencies gets them from its own
+  `package-lock.json`, which carries their hashes. Other plugins get their
+  libraries from the Paseo package.
 
 ## Editor integration
 

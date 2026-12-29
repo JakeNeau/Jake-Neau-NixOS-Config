@@ -60,6 +60,10 @@
       url = "github:cleiter/paseo-agent-env";
       flake = false;
     };
+    paseo-doc-viewer = {
+      url = "github:nkwib/paseo-doc-viewer";
+      flake = false;
+    };
     paseo-genui = {
       url = "github:anh-chu/paseo-plugin-genui";
       flake = false;
@@ -68,8 +72,16 @@
       url = "github:wuzzeb/jj-companion-paseo";
       flake = false;
     };
+    paseo-needs-you = {
+      url = "github:multiplehats/paseo-needs-you";
+      flake = false;
+    };
     paseo-noctalia-sync = {
       url = "github:wlecki/paseo-noctalia-sync";
+      flake = false;
+    };
+    paseo-project-tree = {
+      url = "github:Shangshui0302/paseo-project-tree";
       flake = false;
     };
     pi-agent-browser-native = {

@@ -3,9 +3,13 @@ let
   pluginSources =
     pkgs:
     [
+      ./plan-trees
       inputs.paseo-agent-env
+      inputs.paseo-doc-viewer
       inputs.paseo-genui
       inputs.paseo-jj-companion
+      inputs.paseo-needs-you
+      inputs.paseo-project-tree
     ]
     ++ lib.optional pkgs.stdenv.hostPlatform.isLinux inputs.paseo-noctalia-sync;
 
@@ -20,14 +24,28 @@ let
     "zod"
   ];
 
+  # The bundle uses only runtime packages.
+  mkRuntimeModules =
+    pkgs: source:
+    pkgs.importNpmLock.buildNodeModules {
+      npmRoot = source;
+      inherit (pkgs) nodejs;
+      derivationArgs.npmFlags = [ "--omit=dev" ];
+    };
+
   # Paseo's compiler rescans /nix/store for every import, so an unbundled plugin takes minutes to load.
   mkPlugin =
     pkgs: source:
     pkgs.runCommand "paseo-plugin-${pluginId source}"
       {
         nativeBuildInputs = [ pkgs.esbuild ];
-        # Paseo's own modules replace each plugin's npm install, so no dependency hash is needed.
-        NODE_PATH = "${pkgs.paseo}/lib/paseo/node_modules";
+        # Paseo's own modules serve plugins that declare no runtime dependencies.
+        NODE_PATH = lib.concatStringsSep ":" (
+          lib.optional (
+            (lib.importJSON "${source}/package.json").dependencies or { } != { }
+          ) "${mkRuntimeModules pkgs source}/node_modules"
+          ++ [ "${pkgs.paseo}/lib/paseo/node_modules" ]
+        );
       }
       ''
         cp -R ${source} "$out"
@@ -51,6 +69,16 @@ let
       map (source: lib.nameValuePair (pluginId source) (mkPlugin pkgs source)) (pluginSources pkgs)
     );
 
+  mkPlanTreesCheck =
+    pkgs:
+    pkgs.runCommand "paseo-plan-trees" { nativeBuildInputs = [ pkgs.nodejs ]; } ''
+      cp -R ${./plan-trees} plan-trees
+      chmod u+w plan-trees
+      ln -s ${pkgs.paseo}/lib/paseo/node_modules plan-trees/node_modules
+      node --experimental-strip-types --test plan-trees/tests/*.test.ts
+      touch "$out"
+    '';
+
   mkPluginsCheck =
     pkgs:
     pkgs.runCommand "paseo-plugins" { nativeBuildInputs = [ pkgs.nodejs ]; } ''
@@ -65,6 +93,10 @@ in
       url = "github:cleiter/paseo-agent-env";
       flake = false;
     };
+    paseo-doc-viewer = {
+      url = "github:nkwib/paseo-doc-viewer";
+      flake = false;
+    };
     paseo-genui = {
       url = "github:anh-chu/paseo-plugin-genui";
       flake = false;
@@ -73,14 +105,25 @@ in
       url = "github:wuzzeb/jj-companion-paseo";
       flake = false;
     };
+    paseo-needs-you = {
+      url = "github:multiplehats/paseo-needs-you";
+      flake = false;
+    };
     paseo-noctalia-sync = {
       url = "github:wlecki/paseo-noctalia-sync";
+      flake = false;
+    };
+    paseo-project-tree = {
+      url = "github:Shangshui0302/paseo-project-tree";
       flake = false;
     };
   };
 
   perSystem = { pkgs, ... }: {
-    checks.paseo-plugins = mkPluginsCheck pkgs;
+    checks = {
+      paseo-plan-trees = mkPlanTreesCheck pkgs;
+      paseo-plugins = mkPluginsCheck pkgs;
+    };
   };
 
   # Plugins run unsandboxed, so each user requests them separately from Paseo.
