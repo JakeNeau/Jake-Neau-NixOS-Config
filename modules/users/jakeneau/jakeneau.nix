@@ -11,6 +11,7 @@
   # claude-code — see modules/users/jake.neau).
   flake.users.jakeneau.programs = [
     "paseo"
+    "paseo-plugins"
     "pi"
     "secrets-management"
   ];

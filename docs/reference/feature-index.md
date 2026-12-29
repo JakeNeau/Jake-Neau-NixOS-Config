@@ -195,7 +195,9 @@ declaration, the rest are hand-written aspects.
 - `paseo/`: app for running coding agents, requested by both users. It installs
   the desktop app and the `paseo` CLI from nixpkgs. A daemon starts at login,
   through a systemd user service on Linux and a launchd agent on macOS. Paseo
-  owns its mutable state in `~/.paseo`. See [coding
+  owns its mutable state in `~/.paseo`, except for the plugin settings of a user
+  who requests `paseo-plugins`. `plugins.nix` declares that program, which only
+  `jakeneau` requests. See [coding
   agents](../explanation/coding-agents.md#paseo-one-app-over-either-agent).
 - `pavucontrol/` — sound settings GUI.
 - `pi/` — `jakeneau`'s coding agent, with declarative web research, native
@@ -254,4 +256,4 @@ factory instantiation, and per-user config.
 - `jake.neau/` — Jake's work user; cedar only; claude-code, paseo, and
   secrets-management via `programs`, kubernetes via `hosts.cedar.programs`.
 - `jakeneau/` — Jake's personal user; the NixOS machines and the personal
-  MacBook; paseo, pi, and secrets-management via `programs`.
+  MacBook; paseo, paseo-plugins, pi, and secrets-management via `programs`.

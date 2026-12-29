@@ -56,6 +56,22 @@
       url = "github:noemica-io/open-claude-in-chrome";
       flake = false;
     };
+    paseo-agent-env = {
+      url = "github:cleiter/paseo-agent-env";
+      flake = false;
+    };
+    paseo-genui = {
+      url = "github:anh-chu/paseo-plugin-genui";
+      flake = false;
+    };
+    paseo-jj-companion = {
+      url = "github:wuzzeb/jj-companion-paseo";
+      flake = false;
+    };
+    paseo-noctalia-sync = {
+      url = "github:wlecki/paseo-noctalia-sync";
+      flake = false;
+    };
     pi-agent-browser-native = {
       url = "github:fitchmultz/pi-agent-browser-native";
       flake = false;

@@ -96,10 +96,42 @@ supplies it differently:
   point.
 - On macOS, launchd passes no login shell PATH, so the module sets it.
 
-The module does not manage `~/.paseo/config.json`, because the app and the CLI
-write to it. A new Paseo home listens on `127.0.0.1:6767` with the relay
+The `paseo` module does not manage `~/.paseo/config.json`, because the app and
+the CLI write to it. A new Paseo home listens on `127.0.0.1:6767` with the relay
 disabled. Remote access is therefore a choice that the user makes on each
 machine.
+
+### Paseo plugins
+
+The separate `paseo-plugins` program declares Paseo's plugins. Plugin code runs
+unsandboxed with the user's files and credentials, so each user must request it.
+Only `jakeneau` does.
+
+| Plugin | Purpose | Platforms |
+|---|---|---|
+| Agent environment | Loads a project's direnv environment into its agents. The project needs `.paseo/plugins/paseo-agent-env/config.json`. | all |
+| Generative UI | Lets agents draw charts, diagrams, and forms in the chat. | all |
+| jj Companion | Adds jj history, diff review, and workspaces. | all |
+| Noctalia Sync | Gives Paseo a theme that follows Noctalia's colors. | Linux |
+
+To add a plugin, add its repository as an input and list that input in
+`pluginSources` in `modules/programs/paseo/plugins.nix`. The design has these
+consequences:
+
+- **The declaration owns the plugin list.** Each home activation replaces
+  `plugins` and `pluginsEnabled` in `config.json` and keeps every other setting.
+  A plugin that the user adds in the app lasts until the daemon restarts after an
+  activation. A plugin that leaves the declaration also stops at that restart.
+- **`nrr` updates plugin code.** The inputs follow each repository's default
+  branch, so an update can bring code that nobody has reviewed. The
+  `paseo-plugins` flake check compiles every plugin with Paseo's own compiler. It
+  finds incompatible code, but it does not find malicious code.
+- **An activation does not restart the daemon.** A restart would stop running
+  agents. The activation loads each changed plugin into the running daemon.
+- **Nix bundles each plugin.** Paseo compiles plugins when it loads them, and its
+  compiler rescans `/nix/store` for every import. Unbundled plugins took minutes
+  to load. The bundle takes its libraries from the Paseo package, so no plugin
+  needs a dependency hash.
 
 ## Editor integration
 
