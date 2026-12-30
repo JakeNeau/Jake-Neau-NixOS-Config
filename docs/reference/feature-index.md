@@ -196,8 +196,8 @@ declaration, the rest are hand-written aspects.
   the desktop app and the `paseo` CLI from nixpkgs. A daemon starts at login,
   through a systemd user service on Linux and a launchd agent on macOS. Paseo
   owns its mutable state in `~/.paseo`, except for the plugin settings of a user
-  who requests `paseo-plugins`. `plugins.nix` declares that program, which only
-  `jakeneau` requests. `plan-trees/` holds the source of the Plan Trees plugin.
+  who requests `paseo-plugins`. `plugins.nix` declares that program, which both
+  users request. `plan-trees/` holds the source of the Plan Trees plugin.
   See [coding
   agents](../explanation/coding-agents.md#paseo-one-app-over-either-agent).
 - `pavucontrol/` — sound settings GUI.
@@ -254,7 +254,8 @@ declaration, the rest are hand-written aspects.
 Each holds the user's `flake.users` declaration (where one exists), the
 factory instantiation, and per-user config.
 
-- `jake.neau/` — Jake's work user; cedar only; claude-code, paseo, and
-  secrets-management via `programs`, kubernetes via `hosts.cedar.programs`.
+- `jake.neau/` — Jake's work user; cedar only; claude-code, paseo,
+  paseo-plugins, and secrets-management via `programs`, kubernetes via
+  `hosts.cedar.programs`.
 - `jakeneau/` — Jake's personal user; the NixOS machines and the personal
   MacBook; paseo, paseo-plugins, pi, and secrets-management via `programs`.

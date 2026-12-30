@@ -10,6 +10,7 @@
   flake.users."jake.neau".programs = [
     "claude-code"
     "paseo"
+    "paseo-plugins"
     "secrets-management"
   ];
 

@@ -105,7 +105,7 @@ machine.
 
 The separate `paseo-plugins` program declares Paseo's plugins. Plugin code runs
 unsandboxed with the user's files and credentials, so each user must request it.
-Only `jakeneau` does.
+Both users do.
 
 | Plugin | Purpose | Platforms |
 |---|---|---|
