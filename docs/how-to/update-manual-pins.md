@@ -72,6 +72,23 @@ Remove the whole override once Neovim restores its tall-filler scrollbind fix
 ([neovim#41820](https://github.com/neovim/neovim/issues/41820)). The nixpkgs
 package then applies again and needs no further updates.
 
+## Build workarounds
+
+Two overrides avoid packages that fail to build in nixpkgs. They do not hold a
+version back. Each one records the last version known to fail as
+`lastBrokenVersion`, and evaluation prints a warning when the version changes.
+
+| Location | Watched version | Workaround | Check |
+|---|---|---|---|
+| `modules/programs/podman/podman.nix` | `podman` | macOS Podman omits krunkit | `nix build --inputs-from . nixpkgs#krunkit --no-link` |
+| `modules/programs/claude-code/claude-code.nix` | `fastmcp` | `mcp-nixos` builds `fastmcp` without tests | `nix build --inputs-from . nixpkgs#mcp-nixos --no-link` |
+
+When a warning appears, run its check from the repository root. Run the krunkit
+check on a Mac.
+
+- If the build fails, set `lastBrokenVersion` to the version in the warning.
+- If the build succeeds, restore the plain package and delete the warning.
+
 ## Minecraft server
 
 Location: `pkgs.purpurServers.purpur-1_21_11` in

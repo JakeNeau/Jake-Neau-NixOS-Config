@@ -111,7 +111,7 @@
             # the user, because ClickUp grants no read-only scope of its own.
             PreToolUse = [
               {
-                matcher = "mcp__clickup__.*";
+                matcher = "mcp__(plugin_hm_)?clickup__.*";
                 hooks = [ (cmd "~/.claude/hooks/clickup-read-only") ];
               }
             ];
@@ -311,13 +311,34 @@
         # so Claude looks them up instead of guessing. No credentials needed.
         programs.mcp = {
           enable = true;
-          servers.nixos.command = lib.getExe pkgs.mcp-nixos;
+          # A fastmcp test rejects a field that mcp 1.30.0 added (NixOS/nixpkgs#607352), so
+          # skip its tests; the warning below says when to restore pkgs.mcp-nixos.
+          servers.nixos.command = lib.getExe (
+            pkgs.mcp-nixos.override {
+              python3Packages = pkgs.python3Packages.overrideScope (
+                _: prev: { fastmcp = prev.fastmcp.overridePythonAttrs { doCheck = false; }; }
+              );
+            }
+          );
 
           # ClickUp's first-party remote server. Auth is OAuth-only (it rejects
           # personal API tokens), so no secret belongs here — authorize once per
           # machine with `/mcp` in a Claude Code session.
           servers.clickup.url = "https://mcp.clickup.com/mcp";
         };
+
+        warnings =
+          let
+            lastBrokenVersion = "3.4.7";
+            inherit (pkgs.python3Packages.fastmcp) version;
+          in
+          lib.optional (version != lastBrokenVersion) ''
+            fastmcp changed from ${lastBrokenVersion} to ${version}, but mcp-nixos still builds it without tests.
+            Check whether its tests pass now. From the repository root, run:
+              nix build --inputs-from . nixpkgs#mcp-nixos --no-link
+            If it fails, set lastBrokenVersion to "${version}" in modules/programs/claude-code/claude-code.nix.
+            If it builds, change servers.nixos.command there back to lib.getExe pkgs.mcp-nixos and delete this warning.
+          '';
 
         # Merge our policy into the live settings.json rather than owning the file:
         # Claude rewrites it at runtime, so a read-only symlink would freeze theme/effort/hooks.

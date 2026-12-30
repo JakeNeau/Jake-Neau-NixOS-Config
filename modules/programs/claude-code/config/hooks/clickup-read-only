@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse on mcp__clickup__*. ClickUp's MCP grant is OAuth-only and always
+# PreToolUse on the ClickUp MCP tools. ClickUp's MCP grant is OAuth-only and always
 # workspace read/write — it offers no read-only scope — so writes are gated on
 # this side instead. A read tool is auto-approved; everything else escalates to
 # the user. Permission rules cannot express this: deny and ask both outrank
@@ -19,11 +19,13 @@ tool=$("$jq_bin" -r '.tool_name // empty' <<<"$input" 2>/dev/null || true)
 # The registered matcher already scopes this hook, but a decision that reaches
 # another server's tools would be a serious misfire. Re-check rather than trust it.
 case "$tool" in
-mcp__clickup__*) ;;
+mcp__clickup__* | mcp__plugin_hm_clickup__*) ;;
 *) exit 0 ;;
 esac
 
-name=${tool#mcp__clickup__}
+name=${tool#mcp__*clickup__}
+# ClickUp prefixes its own tool names, which would hide the leading verb
+name=${name#clickup_}
 lower=$(printf '%s' "$name" | tr '[:upper:]' '[:lower:]')
 
 # Split camelCase and snake_case into space-delimited words so a verb can be
