@@ -115,7 +115,7 @@ Both users do.
 | jj Companion | Adds jj history, diff review, and workspaces. | all |
 | Needs You | Lists the agents that wait for an answer. | all |
 | Noctalia Sync | Gives Paseo a theme that follows Noctalia's colors. | Linux |
-| Plan Trees | Plans a task as linked What and How trees. This repository owns it. See [Plan with trees](../how-to/plan-with-trees.md). | all |
+| Plan Trees | Plans a task as linked What and How trees. Jake maintains it in [its own repository](https://github.com/JakeNeau/paseo-plan-trees), which holds its documentation. | all |
 | Project Tree | Nests projects in the sidebar. The user selects it under Settings > Sidebar. | all |
 
 To add a plugin, add its repository as an input and list that input in

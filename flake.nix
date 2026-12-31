@@ -80,6 +80,10 @@
       url = "github:wlecki/paseo-noctalia-sync";
       flake = false;
     };
+    paseo-plan-trees = {
+      url = "github:JakeNeau/paseo-plan-trees";
+      flake = false;
+    };
     paseo-project-tree = {
       url = "github:Shangshui0302/paseo-project-tree";
       flake = false;

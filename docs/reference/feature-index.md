@@ -197,8 +197,7 @@ declaration, the rest are hand-written aspects.
   through a systemd user service on Linux and a launchd agent on macOS. Paseo
   owns its mutable state in `~/.paseo`, except for the plugin settings of a user
   who requests `paseo-plugins`. `plugins.nix` declares that program, which both
-  users request. `plan-trees/` holds the source of the Plan Trees plugin.
-  See [coding
+  users request. See [coding
   agents](../explanation/coding-agents.md#paseo-one-app-over-either-agent).
 - `pavucontrol/` — sound settings GUI.
 - `pi/` — `jakeneau`'s coding agent, with declarative web research, native

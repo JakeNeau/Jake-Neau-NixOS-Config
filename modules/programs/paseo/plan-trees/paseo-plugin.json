@@ -1,6 +1,0 @@
-{
-  "id": "plan-trees",
-  "name": "Plan Trees",
-  "description": "Work out what you want and how to build it in linked trees that you and your agents share.",
-  "requirements": { "paseo": ">=0.22.0" }
-}

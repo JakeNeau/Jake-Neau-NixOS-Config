@@ -3,12 +3,12 @@ let
   pluginSources =
     pkgs:
     [
-      ./plan-trees
       inputs.paseo-agent-env
       inputs.paseo-doc-viewer
       inputs.paseo-genui
       inputs.paseo-jj-companion
       inputs.paseo-needs-you
+      inputs.paseo-plan-trees
       inputs.paseo-project-tree
     ]
     ++ lib.optional pkgs.stdenv.hostPlatform.isLinux inputs.paseo-noctalia-sync;
@@ -69,16 +69,6 @@ let
       map (source: lib.nameValuePair (pluginId source) (mkPlugin pkgs source)) (pluginSources pkgs)
     );
 
-  mkPlanTreesCheck =
-    pkgs:
-    pkgs.runCommand "paseo-plan-trees" { nativeBuildInputs = [ pkgs.nodejs ]; } ''
-      cp -R ${./plan-trees} plan-trees
-      chmod u+w plan-trees
-      ln -s ${pkgs.paseo}/lib/paseo/node_modules plan-trees/node_modules
-      node --experimental-strip-types --test plan-trees/tests/*.test.ts
-      touch "$out"
-    '';
-
   mkPluginsCheck =
     pkgs:
     pkgs.runCommand "paseo-plugins" { nativeBuildInputs = [ pkgs.nodejs ]; } ''
@@ -113,6 +103,10 @@ in
       url = "github:wlecki/paseo-noctalia-sync";
       flake = false;
     };
+    paseo-plan-trees = {
+      url = "github:JakeNeau/paseo-plan-trees";
+      flake = false;
+    };
     paseo-project-tree = {
       url = "github:Shangshui0302/paseo-project-tree";
       flake = false;
@@ -120,10 +114,7 @@ in
   };
 
   perSystem = { pkgs, ... }: {
-    checks = {
-      paseo-plan-trees = mkPlanTreesCheck pkgs;
-      paseo-plugins = mkPluginsCheck pkgs;
-    };
+    checks.paseo-plugins = mkPluginsCheck pkgs;
   };
 
   # Plugins run unsandboxed, so each user requests them separately from Paseo.
