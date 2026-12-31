@@ -872,11 +872,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1798738296,
-        "narHash": "sha256-rjT25pTkOi9JMlgI4wSVBSnMy4nYgSgOpjLTqPhwkD8=",
+        "lastModified": 1798740668,
+        "narHash": "sha256-+JJ+0b63ovsjJUfJs4LtQB4JTDlRqbYOZM7+ROTqS7E=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "3bbf99de2feb1abf255a95d4d02b2ee1d7231cd5",
+        "rev": "3d7d1b62a75f9e26387c8f17f3d0c4e9c180a5f4",
         "type": "github"
       },
       "original": {
