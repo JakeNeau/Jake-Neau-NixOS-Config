@@ -43,6 +43,7 @@
       horizontal = 5120;
       vertical = 1440;
     };
+    hostConstants.displayRefreshRate = 239.999;
 
     # Host facts features branch on (e.g. the graphics vendor modules).
     hostConstants.graphicsType = "amd";

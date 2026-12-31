@@ -44,7 +44,8 @@ covers:
 - a role import (e.g. `inputs.self.modules.nixos.role-desktop`) and any
   feature imports (daemons, ...);
 - `hostConstants.hostName` and `hostConstants.graphicsType` — **required, no
-  defaults** — plus optional facts like `isLaptop`;
+  defaults** — plus optional facts like `isLaptop`, `displayResolution`, and
+  `displayRefreshRate` (see [host facts](../../explanation/host-facts.md));
 - **darwin:** the host's `users.groups.config.members` line (membership is
   per-host on macOS; on NixOS the list is central in
   `modules/host-config/config-group/config-group.nix`);

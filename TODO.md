@@ -3,6 +3,8 @@
 - [ ] On cedar, verify the built-in display resolution and correct
       `hostConstants.displayResolution` if it differs from the temporary
       2560x1664 value copied from aspen.
+- [ ] On aspen and cedar, find the exact refresh rate of the built-in display
+      and set `hostConstants.displayRefreshRate`. It is null until then.
 - [ ] After activating the LibreWolf profile configuration, complete this live
       verification:
       1. Confirm that `work` retains cookies and site storage without

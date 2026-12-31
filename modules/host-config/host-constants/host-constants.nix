@@ -8,7 +8,7 @@
   # homeManager aggregate); hosts only set the values. Homes receive the
   # resolved values through the hosts generator's read-through of the
   # evaluated system config.
-  flake.modules.generic.host-constants = { lib, ... }: {
+  flake.modules.generic.host-constants = { config, lib, ... }: {
     options.hostConstants = {
       hostName = lib.mkOption {
         type = lib.types.str;
@@ -27,13 +27,36 @@
       };
       displayResolution = {
         horizontal = lib.mkOption {
-          type = lib.types.ints.positive;
-          description = "The primary display's horizontal resolution in pixels.";
+          type = lib.types.nullOr lib.types.ints.positive;
+          default = null;
+          description = "The primary display's horizontal resolution in pixels, or null when unknown.";
         };
         vertical = lib.mkOption {
-          type = lib.types.ints.positive;
-          description = "The primary display's vertical resolution in pixels.";
+          type = lib.types.nullOr lib.types.ints.positive;
+          default = null;
+          description = "The primary display's vertical resolution in pixels, or null when unknown.";
         };
+      };
+      displayRefreshRate = lib.mkOption {
+        type = lib.types.nullOr lib.types.numbers.positive;
+        default = null;
+        example = 239.999;
+        description = ''
+          The primary display's exact refresh rate in Hz, to three decimals, or
+          null when unknown. Never round a fractional rate to its marketed value.
+        '';
+      };
+      # not readOnly: homes receive this value as a definition beside the default
+      displayAspectRatio = lib.mkOption {
+        type = lib.types.nullOr lib.types.numbers.positive;
+        default =
+          let
+            inherit (config.hostConstants.displayResolution) horizontal vertical;
+          in
+          # 1.0 forces float division; Nix truncates integer division
+          if horizontal == null || vertical == null then null else 1.0 * horizontal / vertical;
+        defaultText = lib.literalMD "horizontal / vertical resolution, or null when either is null";
+        description = "The primary display's width divided by its height. Derived; hosts do not set it.";
       };
       graphicsType = lib.mkOption {
         type = lib.types.enum [

@@ -35,6 +35,7 @@
       horizontal = 1920;
       vertical = 1080;
     };
+    hostConstants.displayRefreshRate = 60.001;
 
     # Host facts features branch on (e.g. fastfetch's Power box).
     hostConstants.isLaptop = true;

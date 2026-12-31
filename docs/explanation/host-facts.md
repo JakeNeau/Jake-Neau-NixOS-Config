@@ -19,6 +19,19 @@ Facts can group related values. `hostConstants.displayResolution` contains
 horizontal and vertical pixel counts. Display-aware features can derive the
 primary display mode without parsing a resolution string.
 
+Two more facts describe the primary display:
+
+- `hostConstants.displayRefreshRate` is the exact rate in Hz, to three
+  decimals. A panel sold as 60 Hz can run at 60.001 Hz, so a host records the
+  rate of the mode and not the marketed rate.
+- `hostConstants.displayAspectRatio` is the width divided by the height, as a
+  decimal. The schema derives it from `displayResolution`, so hosts do not set
+  it.
+
+A display fact is null when its value is unknown. The aspect ratio is null when
+either pixel count is null. Features must handle null before they use a display
+fact.
+
 ## The read-through: why and how
 
 Standalone homes broke the old delivery. With home-manager as a system

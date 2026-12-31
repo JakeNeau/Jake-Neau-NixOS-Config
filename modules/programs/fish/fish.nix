@@ -112,7 +112,7 @@
           pisces # Adds parentheses, quotes, etc. in pairs
           plugin-sudope # Add sudo to a command when you forgot
           puffer # Useful text expansions
-          # pure # Minimal and fast fish prompt
+          pure # Minimal and fast fish prompt
           sponge # Remove typos from terminal
           z # Jump to previous directories
         ];
