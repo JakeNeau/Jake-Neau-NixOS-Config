@@ -558,11 +558,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1798744791,
-        "narHash": "sha256-pUZrRu5XXlzrbaMy7pj47J10VEsgbP374POQPfXY8wo=",
+        "lastModified": 1798762010,
+        "narHash": "sha256-OQMgEUNJKPKnT+mIf0b8TitoZWgS8ltZ1/70o5jRW+c=",
         "owner": "numtide",
         "repo": "llm-agents.nix",
-        "rev": "5cab84837bbe27d9b88f10c19511ba8479690e66",
+        "rev": "234617d48f0f1a19146fff5b8a5e9381b1c6839d",
         "type": "github"
       },
       "original": {
@@ -638,11 +638,11 @@
     "nix-browser-addons-data": {
       "flake": false,
       "locked": {
-        "lastModified": 1798676408,
-        "narHash": "sha256-s3oyvVEFH+nU5ZALIwoN+VaUraZklfg4VN035SgEEfc=",
+        "lastModified": 1798762932,
+        "narHash": "sha256-BDn7oQEz1DMnGCWEBArUZ4TZb0PSitz+mp+9/1+eJo4=",
         "owner": "andre4ik3",
         "repo": "nix-browser-addons",
-        "rev": "14b41e60aa186a60562caf0c820e04475040b20b",
+        "rev": "7b90dc24cac580ac84b3421eec41a662c508ca92",
         "type": "github"
       },
       "original": {
@@ -872,11 +872,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1798745252,
-        "narHash": "sha256-BDLDKT7+6LtTdkotnul3n9dgPVKutdHDW4y9DnvcmI8=",
+        "lastModified": 1798766951,
+        "narHash": "sha256-9sa7cjSUo0+UurVdNTiOnWQ4J0HQl34adWJ8ekYo+58=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "50ae1647a7287153cef85e3fcb140b5b945c8557",
+        "rev": "e15e6e277f8a238ca4e7cdec13f1a9947591692c",
         "type": "github"
       },
       "original": {
@@ -1077,11 +1077,11 @@
     "pi-agent-browser-native": {
       "flake": false,
       "locked": {
-        "lastModified": 1798745746,
-        "narHash": "sha256-3jOxogbJaYnLfMx/ln65ZqRVIt9/aibBzkFm6H/YtIk=",
+        "lastModified": 1798754862,
+        "narHash": "sha256-JRlxPdMM23UleVsvrSaAruALldxcjBllLddpepSbf1k=",
         "owner": "fitchmultz",
         "repo": "pi-agent-browser-native",
-        "rev": "7066f537e38106fbae1a25f1b54b6f292a167630",
+        "rev": "1d8bdb52dd7295bfec06342b7705e6d4e399a43d",
         "type": "github"
       },
       "original": {
