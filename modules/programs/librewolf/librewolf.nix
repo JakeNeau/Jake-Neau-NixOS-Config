@@ -316,18 +316,6 @@
               redirectUrl = "https://r.naa.gg/$1";
             }
             {
-              description = "YouTube to Invidious";
-              exampleUrl = "https://www.youtube.com/watch?v=jNQXAC9IVRw";
-              includePattern = ''^https?://(?:(?:www|m)\.)?youtube\.com/(.*)$'';
-              redirectUrl = "https://invidious.nerdvpn.de/$1";
-            }
-            {
-              description = "YouTube short links to Invidious";
-              exampleUrl = "https://youtu.be/jNQXAC9IVRw?t=5";
-              includePattern = ''^https?://youtu\.be/([^?]+)\??(.*)$'';
-              redirectUrl = "https://invidious.nerdvpn.de/watch?v=$1&$2";
-            }
-            {
               description = "Imgur to Rimgo";
               exampleUrl = "https://imgur.com/gallery/funny";
               includePattern = ''^https?://(?:(?:www|m|i)\.)?imgur\.com/(.*)$'';

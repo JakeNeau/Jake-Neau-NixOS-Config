@@ -24,7 +24,6 @@ and `strict`:
 | Site | Frontend | Destination |
 |---|---|---|
 | Reddit, except `/media` pages | Redlib | `r.naa.gg` |
-| YouTube and `youtu.be` links | Invidious | `invidious.nerdvpn.de` |
 | Imgur | Rimgo | `rimgo.privacyredirect.com` |
 | Genius | Dumb | `dumb.bloat.cat` |
 
