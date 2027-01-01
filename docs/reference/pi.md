@@ -420,6 +420,10 @@ packages and its copies of the libraries Pi supplies. Small generated
 `index.ts` files under `~/.pi/agent/extensions/` import each extension from its
 immutable store path.
 
+The `pi-agent-browser-native` build removes the version from each top-level npm
+`overrides` key. `importNpmLock` replaces direct dependency versions with store
+paths, and npm rejects a versioned key that no longer matches.
+
 ## Side questions
 
 `pi-btw` is a non-flake input that tracks its default branch. Its `/btw` commands
@@ -462,9 +466,9 @@ templates. The templates add `/council`,
 The extension registers these management commands:
 
 - `/subagents` lists available agents.
-- `/subagents-guide [topic]` opens the installed reference.
-- `/subagents-doctor` checks the setup.
-- `/subagents-fleet` inspects active children.
+- `/subagents guide [topic]` opens the installed reference.
+- `/subagents doctor` checks the setup.
+- `/subagents fleet` inspects active children.
 
 Installing the extension does not start agents or enable automatic reviews.
 Delegation requires a user request or applicable instructions. Model selection,

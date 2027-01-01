@@ -629,11 +629,23 @@ let
     };
   mkPiAgentBrowserNative =
     pkgs:
+    let
+      inherit (pkgs) lib;
+      package = lib.importJSON (inputs.pi-agent-browser-native + "/package.json");
+      unversioned = name: lib.head (builtins.match "(@?[^@]+)(@.*)?" name);
+    in
     pkgs.buildNpmPackage {
       pname = "pi-agent-browser-native";
-      version = npmVersion inputs.pi-agent-browser-native;
+      version = package.version;
       src = inputs.pi-agent-browser-native;
-      npmDeps = pkgs.importNpmLock { npmRoot = inputs.pi-agent-browser-native; };
+      npmDeps = pkgs.importNpmLock {
+        npmRoot = inputs.pi-agent-browser-native;
+        # importNpmLock replaces dependency versions with store paths, which npm
+        # rejects when an override key still names the version.
+        package = package // {
+          overrides = lib.mapAttrs' (name: lib.nameValuePair (unversioned name)) (package.overrides or { });
+        };
+      };
       npmConfigHook = pkgs.importNpmLock.npmConfigHook;
       npmBuildScript = "build";
     };
@@ -747,8 +759,6 @@ let
         grep -q '"name":"usage:1"' rpc.jsonl
         grep -q '"name":"usage:2"' rpc.jsonl
         grep -q '"name":"subagents"' rpc.jsonl
-        grep -q '"name":"subagents-doctor"' rpc.jsonl
-        grep -q '"name":"subagents-guide"' rpc.jsonl
         grep -q '"name":"tidy"' rpc.jsonl
         grep -q '"name":"diff"' rpc.jsonl
         test -s ${subagentsRoot}/agents/scout.md
